@@ -13,5 +13,6 @@
     xdg-utils
     neovim
     google-chrome
+    pi
   ];
 }

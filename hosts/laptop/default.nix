@@ -6,6 +6,7 @@
     ./users.nix
     ../../profiles/desktop.nix
     ../../profiles/home-manager.nix
+    ../../modules/system/network/honk.nix
   ];
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";

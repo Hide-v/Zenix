@@ -66,6 +66,53 @@ zenix/
 
 如果虚拟机上已有同名的手写 Lua 文件，先备份并按需合并到仓库，再由 Home Manager 管理这些路径。若虚拟机无法启动 Hyprland，先查看启动报错并检查虚拟显卡及其 3D 加速支持。
 
+## Honk
+
+`laptop` 通过 systemd 运行 daeuniverse 的 `honk-core`。和宿主机一样，`wan_interface: auto` 会选默认路由的网卡，在这台虚拟机上是 `enp1s0`，只接管虚拟机自身的流量。Honk 需要 Linux 6.12 或以上及内核 BTF。
+
+先在虚拟机的 zenix 仓库根目录安装 Honk：
+
+```bash
+sudo nixos-rebuild switch --flake .#laptop
+honk-core --version
+```
+
+从宿主机通过 SSH 传输 `/etc/honk/config.dae`、`config.d/` 和当前使用的两份 Geo 数据。归档含订阅凭据，SSH 会在虚拟机的 `sweet` 家目录生成权限为 `0600` 的临时文件，并打印其路径：
+
+```bash
+tar -C / -cf - etc/honk/config.dae etc/honk/config.d \
+  var/lib/honk/geoip.dat var/lib/honk/geosite.dat |
+  ssh sweet@192.168.122.3 'set -l archive (mktemp "$HOME/honk-migration.XXXXXX.tar"); and cat >"$archive"; and printf "%s\n" "$archive"'
+```
+
+在虚拟机控制台先运行 `bash`，再执行下面的命令。把第一行改成上一步打印的路径。虚拟机上的 doona 使用 `127.0.0.1:9090`，通过 SSH 隧道访问。
+
+```bash
+honk_archive=/home/sweet/honk-migration.XXXXXX.tar
+honk_stage=$(mktemp -d)
+tar -xf "$honk_archive" -C "$honk_stage" &&
+  sed -i 's/0\.0\.0\.0:9090/127.0.0.1:9090/' "$honk_stage/etc/honk/config.d/api.dae" &&
+  sudo install -d -m 0700 /etc/honk /etc/honk/config.d /var/lib/honk &&
+  sudo install -m 0600 "$honk_stage/etc/honk/config.dae" /etc/honk/config.dae &&
+  sudo install -m 0600 "$honk_stage/etc/honk/config.d/"*.dae /etc/honk/config.d/ &&
+  sudo install -m 0644 "$honk_stage/var/lib/honk/"{geoip,geosite}.dat /var/lib/honk/ &&
+  rm -r -- "$honk_stage" "$honk_archive"
+```
+
+文件安装成功后，启动服务并查看日志。安装好配置后，`honk-core` 也会随虚拟机开机启动。
+
+```bash
+sudo systemctl start honk-core
+sudo systemctl status honk-core --no-pager
+sudo journalctl -u honk-core -b -n 50 --no-pager
+```
+
+在宿主机运行 `ssh -N -L 127.0.0.1:19090:127.0.0.1:9090 sweet@192.168.122.3`，然后在宿主机浏览器打开 `http://127.0.0.1:19090/ui/`。首次访问时创建管理员密码，再在面板里查看订阅和节点是否已加载。当前有一条订阅走 `direct`，另一条走 `Proxy`。虚拟机首次启动时，走 `direct` 的订阅需要先下载到可用节点，供 `Proxy` 组拉取另一条订阅。[Honk 首次订阅启动指南](https://github.com/daeuniverse/honk/blob/v0.1.0-beta.7/doc/en/reference/subscription.md#first-start-when-the-subscription-url-is-blocked)
+
+Honk 用 `--store db` 在首次启动时将 `.dae` 配置导入 `/var/lib/honk/state/honk.db`，此后使用数据库中的活跃修订。上面的迁移以宿主机磁盘上的配置为准。如果要迁移宿主机在 doona 里保存的最新修订，先在宿主机用 `sudo honk-core --store db config export --out <新文件路径>` 导出。将导出的文件和两份 Geo 数据传到虚拟机，以导出文件作为唯一的 `/etc/honk/config.dae`，首次启动前把其中的 `0.0.0.0:9090` 改为 `127.0.0.1:9090`。导出文件也含订阅凭据。[Honk 数据库模式文档](https://github.com/daeuniverse/honk/blob/v0.1.0-beta.7/doc/en/reference/api.md#configuration-db---store-db)
+
+等实际代理连通性验证通过后，再取消注释 `packages.nix` 中的 `google-chrome` 并重建。
+
 ## 主机入口与共享配置
 
 `flake.nix` 从 `hosts/index.nix` 取得主机入口，并为已登记的主机统一引入 `profiles/base.nix`。国内镜像由 `modules/system/nix/binary-cache.nix` 管理，所有已登记主机共享，特殊主机可在自己的入口调整。代理由 `modules/system/network/proxy.nix` 单独管理，按主机启用。

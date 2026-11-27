@@ -21,6 +21,28 @@
         "type": "github"
       }
     },
+    "magpie": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795790246,
+        "narHash": "sha256-7SkIy/PQcmqx7FqDYzjstBhsoH2tabW7kdPemGIAy84=",
+        "ref": "main",
+        "rev": "c93aa4bc9e445fa6992527cdab97bb55859d4f3d",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/yetone/magpie-releases.git"
+      },
+      "original": {
+        "ref": "main",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/yetone/magpie-releases.git"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795370043,
@@ -93,6 +115,7 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
+        "magpie": "magpie",
         "nixpkgs": "nixpkgs",
         "pi": "pi"
       }

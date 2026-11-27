@@ -14,5 +14,6 @@
     neovim
     google-chrome
     pi
+    magpie
   ];
 }

@@ -8,9 +8,13 @@
       url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    magpie = {
+      url = "git+https://github.com/yetone/magpie-releases.git?ref=main&shallow=1";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
-  outputs = { nixpkgs, home-manager, pi, ... }: {
+  outputs = { nixpkgs, home-manager, magpie, pi, ... }: {
     nixosConfigurations = nixpkgs.lib.mapAttrs (
       hostname: hostModule:
       nixpkgs.lib.nixosSystem {
@@ -21,6 +25,7 @@
           {
             networking.hostName = nixpkgs.lib.mkDefault hostname;
             nixpkgs.overlays = [
+              magpie.overlays.default
               (_final: prev: { pi = pi.packages.${prev.stdenv.hostPlatform.system}.pi; })
             ];
           }

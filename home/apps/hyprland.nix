@@ -1,1 +1,9 @@
-# 管理 Hyprland 的个人快捷键、布局和外观，复用系统安装的包。
+{
+  # Deploy the Lua modules alongside the system-managed Hyprland package.
+  xdg.configFile = {
+    "hypr/hyprland.lua".source = ./hyprland/hyprland.lua;
+    "hypr/binds.lua".source = ./hyprland/binds.lua;
+    "hypr/noctalia.lua".source = ./hyprland/noctalia.lua;
+    "hypr/userprefs.lua".source = ./hyprland/userprefs.lua;
+  };
+}

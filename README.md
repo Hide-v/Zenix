@@ -32,7 +32,8 @@ zenix/
 │           └── hyprland.nix           # 安装 Hyprland 并注册系统图形会话
 └── home/                             # Home Manager 侧的用户配置
     ├── apps/
-    │   └── hyprland.nix              # Hyprland 快捷键、布局等用户配置
+    │   ├── hyprland.nix              # 通过 Home Manager 部署 Lua 配置
+    │   └── hyprland/                 # 入口、快捷键、Noctalia、用户偏好四个 Lua 模块
     ├── profiles/
     │   └── common.nix                # 通用用户环境，选用用户包清单
     └── users/
@@ -54,7 +55,16 @@ zenix/
 
 ## Hyprland
 
-需要图形桌面的主机选择 `profiles/desktop.nix`，由它引入 `modules/system/session/hyprland.nix`。系统模块通过 `programs.hyprland` 负责包、会话集成和相关 portal。使用 Hyprland 的用户从自己的 Home Manager 入口引用 `home/apps/hyprland.nix`，在那里管理快捷键、布局、外观等个人设置。使用 Home Manager 的 Hyprland 模块时，将其 `package` 和 `portalPackage` 设为 `null`，复用系统侧安装。与某台机器绑定的显示器布局可放在该主机的 `hosts/<主机>/home/<用户>.nix`，需要时再创建。 [Hyprland 的 Home Manager 集成说明](https://wiki.hypr.land/0.49.0/Nix/Hyprland-on-Home-Manager/)
+`laptop` 已引入 `profiles/desktop.nix`，由 `modules/system/session/hyprland.nix` 安装 Hyprland 并集成图形会话。`hosts/laptop/users.nix` 为本机的 `sweet` 加载 `home/apps/hyprland.nix`，由 Home Manager 将 `home/apps/hyprland/` 的四个 Lua 文件链接到 `~/.config/hypr/`。主入口 `hyprland.lua` 只加载 `binds.lua`、`userprefs.lua` 和 `noctalia.lua`。Kitty、Foot 和浏览器启动所用的 `xdg-settings`、`gtk-launch` 由 `packages.nix` 的用户组安装。
+
+应用新配置后，用 `sweet` 在虚拟机的本地 TTY 登录，从控制台运行 `start-hyprland`。当前没有登录管理器、面板或应用启动器，启动后没有任务栏是正常的：
+
+- `Super+方向键` 切换窗口焦点。
+- `Super+Return` 打开 Kitty。
+- `Super+B` 启动已设置的默认浏览器，不指定网址。
+- `Super+Q` 打开 Foot，`Super+C` 关闭当前窗口，`Super+Shift+M` 退出 Hyprland。
+
+如果虚拟机上已有同名的手写 Lua 文件，先备份并按需合并到仓库，再由 Home Manager 管理这些路径。若虚拟机无法启动 Hyprland，先查看启动报错并检查虚拟显卡及其 3D 加速支持。
 
 ## 主机入口与共享配置
 

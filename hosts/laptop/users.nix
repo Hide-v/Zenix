@@ -10,5 +10,8 @@
     shell = pkgs.fish;
   };
 
-  home-manager.users.sweet = import ../../home/users/sweet.nix;
+  home-manager.users.sweet.imports = [
+    ../../home/users/sweet.nix
+    ../../home/apps/hyprland.nix
+  ];
 }

@@ -4,6 +4,7 @@
   imports = [
     ./hardware-configuration.nix
     ./users.nix
+    ../../profiles/desktop.nix
     ../../profiles/home-manager.nix
   ];
 

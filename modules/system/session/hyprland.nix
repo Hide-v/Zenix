@@ -1,1 +1,3 @@
-# 启用 Hyprland 的系统模块，负责安装和会话集成。
+{
+  programs.hyprland.enable = true;
+}

@@ -1,1 +1,3 @@
-# 组合图形桌面的系统能力，选用 Hyprland 会话模块。
+{
+  imports = [ ../modules/system/session/hyprland.nix ];
+}

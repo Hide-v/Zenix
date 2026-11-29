@@ -3,6 +3,7 @@
     ../profiles/common.nix
     ../apps/modules/fish.nix
     ../apps/modules/kitty.nix
+    ../apps/modules/noctalia.nix
   ];
 
   # 与这个用户的首个 Home Manager 配置版本一致。

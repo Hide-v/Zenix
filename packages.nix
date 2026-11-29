@@ -32,6 +32,7 @@
     pi
     magpie
     noctalia
+    playerctl # Noctalia 歌词插件依赖。
     trash-cli
   ];
 

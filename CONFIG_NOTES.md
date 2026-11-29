@@ -35,7 +35,8 @@ zenix/
     │   ├── fish/                     # Fish 启动脚本和补全
     │   ├── hyprland/                 # 入口、快捷键、Noctalia、用户偏好四个 Lua 模块
     │   ├── kitty/                    # Kitty 配置、主题和脚本
-    │   └── modules/                  # Fish、Hyprland 和 Kitty 的 Home Manager 模块
+    │   ├── noctalia/                 # Noctalia 配置和壁纸切换脚本
+    │   └── modules/                  # 用户应用的 Home Manager 模块
     ├── profiles/
     │   └── common.nix                # 通用用户环境，选用用户包清单
     └── users/
@@ -156,4 +157,4 @@ sudo nixos-rebuild dry-build --flake .#laptop
 sudo nixos-rebuild switch --flake .#laptop
 ```
 
-仓库为 Noctalia Shell 提供 Hyprland 窗口规则和 IPC 快捷键。要使用动态面板，需单独安装并启动 Noctalia Shell。
+`packages.nix` 安装 Noctalia，Hyprland 在会话开始时启动它。Home Manager 将 [Noctalia 配置和壁纸脚本](home/apps/noctalia/) 部署到 `~/.config/noctalia/`。图形界面保存的设置位于 `~/.local/state/noctalia/settings.toml`，优先级高于仓库配置。如果旧设置覆盖了迁入的配置，可先备份该文件，再运行 `noctalia msg config-reload`。壁纸脚本使用 `~/Pictures/Wallpapers/Light` 和 `~/Pictures/Wallpapers/Dark` 中的本地图片。插件由 Noctalia 从配置所列的上游来源安装。

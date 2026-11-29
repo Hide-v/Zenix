@@ -1,0 +1,337 @@
+[bar.default]
+capsule = true
+contact_shadow = true
+font_family = "Maple Mono NF CN"
+margin_ends = 1
+start = [ "workspaces", "launcher", "wallpaper" ]
+center = [ "clock", "media" ]
+end = [ "tray", "notifications", "volume", "battery", "control-center", "session" ]
+
+    [bar.default.monitor.DP-2]
+    background_opacity = 0.0
+    capsule_opacity = 0.4999999888241291
+    center = [ "clock", "bar" ]
+    end = [
+        "wallpaper",
+        "cpu",
+        "ram",
+        "tray",
+        "notifications",
+        "network",
+        "bluetooth",
+        "volume",
+        "brightness",
+        "battery",
+        "control-center",
+        "session"
+    ]
+    start = [ "screenshot", "taskbar", "audio_visualizer" ]
+
+    [bar.default.monitor.eDP-1]
+    background_opacity = 0.0
+    capsule_opacity = 0.4999999888241291
+    center = [ "control-center", "clock", "media" ]
+    end = [
+        "wallpaper",
+        "cpu",
+        "tray",
+        "notifications",
+        "bluetooth",
+        "volume",
+        "brightness",
+        "battery",
+        "session"
+    ]
+    start = [ "screenshot", "taskbar", "lyrics" ]
+
+[calendar]
+enabled = true
+
+[control_center.calendar]
+show_events_card = false
+show_week_numbers = true
+
+[hooks]
+theme_mode_changed = 'bash "${NOCTALIA_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}}/noctalia/scripts/wallpaper-sync.sh"'
+wallpaper_changed = 'bash "${NOCTALIA_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}}/noctalia/scripts/wallpaper-theme.sh"'
+
+[idle]
+behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
+
+    [idle.behavior.lock]
+    action = "lock"
+    enabled = true
+    timeout = 1800.0
+
+    [idle.behavior.lock-and-suspend]
+    action = "lock_and_suspend"
+    enabled = true
+    timeout = 3600.0
+
+    [idle.behavior.screen-off]
+    action = "screen_off"
+    enabled = true
+    timeout = 3600.0
+
+[location]
+address = "乳山,中国"
+
+[lockscreen_widgets]
+enabled = true
+schema_version = 2
+widget_order = [
+    "lockscreen-login-box@WL-1",
+    "lockscreen-login-box@eDP-1",
+    "lockscreen-login-box@DP-2",
+    "lockscreen-widget-0000000000000001",
+    "lockscreen-widget-0000000000000002",
+    "lockscreen-widget-0000000000000003",
+    "lockscreen-widget-0000000000000005"
+]
+
+    [lockscreen_widgets.grid]
+    cell_size = 16
+    major_interval = 4
+    visible = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@DP-2"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 1024.0
+    cy = 974.0
+    output = "DP-2"
+    placement_height = 1152.0
+    placement_width = 2048.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@DP-2".settings]
+        background_color = "surface_variant"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@WL-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 472.0
+    cy = 878.0
+    output = "WL-1"
+    placement_height = 1060.0
+    placement_width = 944.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@WL-1".settings]
+        background_color = "surface_variant"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget."lockscreen-login-box@eDP-1"]
+    box_height = 196.0
+    box_width = 810.0
+    cx = 768.0
+    cy = 645.60009765625
+    output = "eDP-1"
+    placement_height = 864.0
+    placement_width = 1536.0
+    rotation = 0.0
+    type = "login_box"
+
+        [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
+        background_color = "surface_variant"
+        background_opacity = 0.88
+        background_radius = 12.0
+        center_password_text = false
+        input_opacity = 1.0
+        input_radius = 6.0
+        layout = "regular"
+        show_caps_lock = true
+        show_keyboard_layout = true
+        show_login_button = true
+        show_media = true
+        show_session_buttons = true
+        show_unlock_hint = true
+        show_weather = true
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000001]
+    box_height = 160.0
+    box_width = 320.0
+    cx = 1024.0
+    cy = 160.0
+    output = "DP-2"
+    placement_height = 1152.0
+    placement_width = 2048.0
+    rotation = 0.0
+    type = "clock"
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000002]
+    box_height = 112.0
+    box_width = 240.0
+    cx = 1368.0
+    cy = 288.0
+    output = "DP-2"
+    placement_height = 1152.0
+    placement_width = 2048.0
+    rotation = 0.0
+    type = "weather"
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000003]
+    box_height = 112.0
+    box_width = 208.0
+    cx = 696.0
+    cy = 288.0
+    output = "DP-2"
+    placement_height = 1152.0
+    placement_width = 2048.0
+    rotation = 0.0
+    type = "sysmon"
+
+        [lockscreen_widgets.widget.lockscreen-widget-0000000000000003.settings]
+        stat = "cpu_usage"
+        stat2 = "cpu_temp"
+
+    [lockscreen_widgets.widget.lockscreen-widget-0000000000000005]
+    box_height = 0.0
+    box_width = 0.0
+    cx = 1024.0
+    cy = 576.0
+    output = "DP-2"
+    placement_height = 1152.0
+    placement_width = 2048.0
+    rotation = 0.0
+    type = "calendar"
+
+[osd]
+position = "top_right"
+position_vertical = "center_right"
+
+    [osd.kinds]
+    keyboard_layout = false
+
+[plugin_settings."h465855hgg/lyrics"]
+auto_source_routing = false
+custom_url = "https://api.lrc.cx/api/v1/lyrics/single?title=歌名&artist=歌手&album=专辑"
+lyrics_source = "liriqo"
+lyrics_sources = [ "kugou", "netease", "qqmusic", "lrclib", "spotify", "splayer", "qishui", "apple_music", "musixmatch" ]
+player_allowlist = [ "spotify" ]
+poll_interval_ms = 1999
+
+[plugins]
+enabled = [
+    "noctalia/timer",
+    "alexander/game-launcher",
+    "nomadcxx/gamer-mode",
+    "h465855hgg/lyrics"
+]
+
+    [[plugins.source]]
+    kind = "git"
+    location = "https://github.com/noctalia-dev/official-plugins"
+    name = "official"
+
+    [[plugins.source]]
+    kind = "git"
+    location = "https://github.com/noctalia-dev/community-plugins"
+    name = "community"
+
+[shell]
+font_family = "Maple Mono NF CN"
+lang = "zh-Hans"
+screen_time_enabled = true
+telemetry_enabled = false
+
+    [shell.launcher]
+    app_grid = true
+
+    [shell.panel]
+    session_placement = "floating"
+    session_position = "center"
+    transparency_mode = "glass"
+
+[system.monitor]
+cpu_freq_critical_threshold = 5.0
+cpu_temp_activity_threshold = 70
+cpu_temp_critical_threshold = 100
+
+[theme]
+builtin = "Catppuccin"
+community_palette = "Catppuccin Macchiato Mauve"
+mode = "light"
+source = "builtin"
+wallpaper_scheme = "soft"
+
+    [theme.templates]
+    builtin_ids = [ "btop", "gtk3", "gtk4", "qt", "starship" ]
+    community_ids = [ "vscode" ]
+
+[wallpaper]
+directory = "~/Pictures/Wallpapers"
+directory_dark = "~/Pictures/Wallpapers/Dark"
+directory_light = "~/Pictures/Wallpapers/Light"
+fill_mode = "span"
+
+    [wallpaper.default]
+    path = "~/Pictures/Wallpapers/Light/wallhaven-yq5pwd.jpg"
+
+    [wallpaper.monitors.DP-2]
+    path = "~/Pictures/Wallpapers/Light/apple.jpg"
+
+    [wallpaper.monitors.eDP-1]
+    path = "~/Pictures/Wallpapers/Light/wallhaven-yq5pwd.jpg"
+
+    [[wallpaper.favorite]]
+    path = "~/Pictures/Wallpapers/Light/summer.jpg"
+    theme_mode = "auto"
+
+[widget.screenshot]
+glyph = "camera"
+type = "custom_button"
+
+    [widget.screenshot.actions]
+    left = "screenshot-region"
+
+[widget.bar]
+type = "noctalia/timer:bar"
+
+[widget.cpu]
+highlight_color = "secondary"
+stat = "cpu_temp"
+
+[widget.lyrics]
+type = "h465855hgg/lyrics:lyrics"
+
+[widget.media]
+hide_when_no_media = true
+show_progress = true
+
+[widget.taskbar]
+group_by_workspace = true
+icon_scale = 1.2500000000000002
+
+[widget.workspaces]
+hide_when_empty = true
+max_label_chars = 3
+scale = 1.4000000000000001
+style = "focus_hint"

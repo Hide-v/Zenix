@@ -1,3 +1,6 @@
 {
-  imports = [ ../modules/system/session/hyprland.nix ];
+  imports = [
+    ../modules/system/session/hyprland.nix
+    ../modules/system/session/input-method.nix
+  ];
 }

@@ -1,5 +1,8 @@
 {
-  imports = [ ../profiles/common.nix ];
+  imports = [
+    ../profiles/common.nix
+    ../apps/modules/fish.nix
+  ];
 
   # 与这个用户的首个 Home Manager 配置版本一致。
   home.stateVersion = "26.05";

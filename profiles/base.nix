@@ -4,7 +4,10 @@ let
   packages = import ../packages.nix { inherit pkgs; };
 in
 {
-  imports = [ ../modules/system/nix/binary-cache.nix ];
+  imports = [
+    ../modules/system/apps/astronvim.nix
+    ../modules/system/nix/binary-cache.nix
+  ];
 
   nixpkgs.config.allowUnfree = true;
 

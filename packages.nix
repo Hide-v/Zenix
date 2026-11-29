@@ -25,5 +25,6 @@
     google-chrome
     pi
     magpie
+    noctalia
   ];
 }

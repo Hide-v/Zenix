@@ -104,6 +104,7 @@ hl.env("QT_ENABLE_HIGHDPI_SCALING", "0")
 
 -- Session startup
 hl.on("hyprland.start", function()
+	hl.exec_cmd("noctalia")
 	hl.exec_cmd("fcitx5 -d")
 end)
 

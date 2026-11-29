@@ -12,6 +12,6 @@
 
   home-manager.users.sweet.imports = [
     ../../home/users/sweet.nix
-    ../../home/apps/hyprland.nix
+    ../../home/apps/modules/hyprland.nix
   ];
 }

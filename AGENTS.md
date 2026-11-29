@@ -8,7 +8,7 @@ zenix 是一套以 NixOS Flake、Home Manager、Hyprland ≥ 0.55（Lua）和 No
 
 ### Hyprland Lua
 
-四个模块位于 `home/apps/hyprland/`。`home/apps/hyprland.nix` 通过 Home Manager 将它们部署到 `~/.config/hypr/`。
+四个模块位于 `home/apps/hyprland/`。`home/apps/modules/hyprland.nix` 通过 Home Manager 将它们部署到 `~/.config/hypr/`。
 
 | 文件 | 职责 |
 | --- | --- |

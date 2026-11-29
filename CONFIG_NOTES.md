@@ -32,8 +32,8 @@ zenix/
 │           └── hyprland.nix           # 安装 Hyprland 并注册系统图形会话
 └── home/                             # Home Manager 侧的用户配置
     ├── apps/
-    │   ├── hyprland.nix              # 通过 Home Manager 部署 Lua 配置
-    │   └── hyprland/                 # 入口、快捷键、Noctalia、用户偏好四个 Lua 模块
+    │   ├── hyprland/                 # 入口、快捷键、Noctalia、用户偏好四个 Lua 模块
+    │   └── modules/                  # 应用的 Home Manager 模块
     ├── profiles/
     │   └── common.nix                # 通用用户环境，选用用户包清单
     └── users/
@@ -48,14 +48,14 @@ zenix/
 | --- | --- |
 | 全机安装普通 CLI，例如 `ripgrep` | 加入 `packages.nix` 的 `system` 组。系统基线将该组接到 `environment.systemPackages`。 |
 | 给某个用户安装应用，例如 `btop` | 加入 `packages.nix` 的用户组。对应的 Home Manager 入口或 profile 将所选组接到 `home.packages`。 |
-| 为已安装的用户应用管理配置 | 在 `home/apps/<应用>.nix` 写配置，由用户入口或 profile 显式引用。应用只需要默认设置时，只维护清单即可。 |
+| 为已安装的用户应用管理配置 | 在 `home/apps/modules/<应用>.nix` 写配置，由用户入口或 profile 显式引用。应用只需要默认设置时，只维护清单即可。 |
 | 启用系统服务，例如 Docker | 在 `modules/system/apps/<应用>.nix` 设置对应的 NixOS 服务选项，由主机或系统 profile 引用。服务模块负责其运行所需的软件包。 |
 
 安装清单和应用配置分别引用。移除应用时，如果它还有单独的配置模块，也要移除相应引用。NixOS 和 Home Manager 的某些 `programs.*.enable` 选项会同时启用配置和安装软件包。使用这些选项时，为该包选定一个安装来源。如果对应模块支持关闭安装，可以让 `packages.nix` 负责包、模块负责配置。否则由模块安装，清单中省略该包。
 
 ## Hyprland
 
-`laptop` 已引入 `profiles/desktop.nix`，由 `modules/system/session/hyprland.nix` 安装 Hyprland 并集成图形会话。`hosts/laptop/users.nix` 为本机的 `sweet` 加载 `home/apps/hyprland.nix`，由 Home Manager 将 `home/apps/hyprland/` 的四个 Lua 文件链接到 `~/.config/hypr/`。主入口 `hyprland.lua` 只加载 `binds.lua`、`userprefs.lua` 和 `noctalia.lua`。Kitty、Foot 和浏览器启动所用的 `xdg-settings`、`gtk-launch` 由 `packages.nix` 的用户组安装。
+`laptop` 已引入 `profiles/desktop.nix`，由 `modules/system/session/hyprland.nix` 安装 Hyprland 并集成图形会话。`hosts/laptop/users.nix` 为本机的 `sweet` 加载 `home/apps/modules/hyprland.nix`，由 Home Manager 将 `home/apps/hyprland/` 的四个 Lua 文件链接到 `~/.config/hypr/`。主入口 `hyprland.lua` 只加载 `binds.lua`、`userprefs.lua` 和 `noctalia.lua`。Kitty、Foot 和浏览器启动所用的 `xdg-settings`、`gtk-launch` 由 `packages.nix` 的用户组安装。
 
 应用新配置后，用 `sweet` 在虚拟机的本地 TTY 登录，从控制台运行 `start-hyprland`。当前没有登录管理器、面板或应用启动器，启动后没有任务栏是正常的：
 

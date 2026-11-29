@@ -21,6 +21,7 @@
     starship
     zoxide
     github-copilot-cli
+    maple-mono.NF-CN
     google-chrome
     pi
     magpie

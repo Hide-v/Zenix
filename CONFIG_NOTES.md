@@ -32,8 +32,10 @@ zenix/
 │           └── hyprland.nix           # 安装 Hyprland 并注册系统图形会话
 └── home/                             # Home Manager 侧的用户配置
     ├── apps/
+    │   ├── fish/                     # Fish 启动脚本和补全
     │   ├── hyprland/                 # 入口、快捷键、Noctalia、用户偏好四个 Lua 模块
-    │   └── modules/                  # 应用的 Home Manager 模块
+    │   ├── kitty/                    # Kitty 配置、主题和脚本
+    │   └── modules/                  # Fish、Hyprland 和 Kitty 的 Home Manager 模块
     ├── profiles/
     │   └── common.nix                # 通用用户环境，选用用户包清单
     └── users/

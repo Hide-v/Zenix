@@ -69,6 +69,10 @@ zenix/
 
 如果虚拟机上已有同名的手写 Lua 文件，先备份并按需合并到仓库，再由 Home Manager 管理这些路径。若虚拟机无法启动 Hyprland，先查看启动报错并检查虚拟显卡及其 3D 加速支持。
 
+## Qylock
+
+`Super+L` 通过 `qylock-lock` 打开 Quickshell 锁屏，默认使用上游 `R1999_1`（Reverse: 1999 - I）主题。`profiles/desktop.nix` 安装主题并部署 `qylock` PAM 服务，解锁使用当前会话用户的系统密码。Noctalia 继续处理空闲和睡眠前锁屏。
+
 ## Honk
 
 `laptop` 通过 systemd 运行 daeuniverse 的 `honk-core`。和宿主机一样，`wan_interface: auto` 会选默认路由的网卡，在这台虚拟机上是 `enp1s0`，只接管虚拟机自身的流量。Honk 需要 Linux 6.12 或以上及内核 BTF。

@@ -2,5 +2,6 @@
   imports = [
     ../modules/system/session/hyprland.nix
     ../modules/system/session/input-method.nix
+    ../modules/system/session/qylock.nix
   ];
 }

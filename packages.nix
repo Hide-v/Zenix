@@ -34,4 +34,42 @@
     noctalia
     trash-cli
   ];
+
+  languages = with pkgs; {
+    python = [
+      python3
+      uv
+    ];
+
+    cpp = [
+      clang-tools
+      cmake
+      xmake
+      gdb
+    ];
+
+    go = [
+      go
+      gopls
+      golangci-lint
+      gofumpt
+      delve
+    ];
+
+    rust = [
+      (lib.lowPrio rustup) # 同名命令优先使用下方独立安装的工具。
+      rust-analyzer
+      rustPlatform.rustLibSrc
+      clippy
+      rustfmt
+    ];
+
+    lua = [
+      lua5_4
+      lua54Packages.luarocks
+      lua-language-server
+      stylua
+      selene
+    ];
+  };
 }

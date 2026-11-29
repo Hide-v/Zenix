@@ -6,8 +6,14 @@
     neovim
     git
     openssh
+    wget
     eza
     lazygit
+    ripgrep
+    fd
+    fzf
+    btop
+    tree-sitter
   ];
 
   user = with pkgs; [
@@ -26,5 +32,6 @@
     pi
     magpie
     noctalia
+    trash-cli
   ];
 }

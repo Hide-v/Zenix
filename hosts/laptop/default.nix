@@ -28,25 +28,8 @@
 
     networkmanager = {
       enable = true;
-      # enp1s0 的静态 IPv4 由 networking.interfaces 管理。
-      unmanaged = [ "interface-name:enp1s0" ];
     };
 
-    interfaces.enp1s0 = {
-      useDHCP = false;
-      ipv4.addresses = [
-        {
-          address = "192.168.122.3";
-          prefixLength = 24;
-        }
-      ];
-    };
-
-    defaultGateway = {
-      address = "192.168.122.1";
-      interface = "enp1s0";
-    };
-    nameservers = [ "192.168.122.1" ];
   };
 
   services.openssh = {

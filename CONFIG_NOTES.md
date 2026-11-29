@@ -57,7 +57,7 @@ zenix/
 
 ## Hyprland
 
-`laptop` 已引入 `profiles/desktop.nix`，由 `modules/system/session/hyprland.nix` 安装 Hyprland 并集成图形会话。`hosts/laptop/users.nix` 为本机的 `sweet` 加载 `home/apps/modules/hyprland.nix`，由 Home Manager 将 `home/apps/hyprland/` 的四个 Lua 文件链接到 `~/.config/hypr/`。主入口 `hyprland.lua` 只加载 `binds.lua`、`userprefs.lua` 和 `noctalia.lua`。Kitty、Foot 和浏览器启动所用的 `xdg-settings`、`gtk-launch` 由 `packages.nix` 的用户组安装。
+`laptop` 已引入 `profiles/desktop.nix`，由 `modules/system/session/hyprland.nix` 安装 Hyprland 并集成图形会话。`hosts/laptop/users.nix` 为本机的 `sweet` 加载 `home/apps/modules/hyprland.nix`，由 Home Manager 将 `home/apps/hyprland/` 的四个 Lua 文件链接到 `~/.config/hypr/`。主入口 `hyprland.lua` 只加载 `binds.lua`、`userprefs.lua` 和 `noctalia_rules.lua`。Kitty、Foot 和浏览器启动所用的 `xdg-settings`、`gtk-launch` 由 `packages.nix` 的用户组安装。
 
 应用新配置后，用 `sweet` 在虚拟机的本地 TTY 登录，从控制台运行 `start-hyprland`。当前没有登录管理器、面板或应用启动器，启动后没有任务栏是正常的：
 

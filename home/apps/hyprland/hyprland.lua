@@ -1,3 +1,3 @@
 require("userprefs")
 require("binds")
-require("noctalia")
+require("noctalia_rules")

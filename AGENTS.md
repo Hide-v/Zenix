@@ -12,9 +12,9 @@ zenix 是一套以 NixOS Flake、Home Manager、Hyprland ≥ 0.55（Lua）和 No
 
 | 文件 | 职责 |
 | --- | --- |
-| `hyprland.lua` | 会话配置入口，只包含 `require()` 调用，加载 `userprefs`、`binds` 和 `noctalia`。 |
+| `hyprland.lua` | 会话配置入口，只包含 `require()` 调用，加载 `userprefs`、`binds` 和 `noctalia_rules`。 |
 | `binds.lua` | 定义窗口焦点、移动、布局、工作区、应用启动和 Noctalia IPC 快捷键。 |
-| `noctalia.lua` | 定义 Noctalia 专属的窗口和图层规则，例如浮动尺寸、动画和模糊。Noctalia 的按键仍写在 `binds.lua`。 |
+| `noctalia_rules.lua` | 定义 Noctalia 专属的窗口和图层规则，例如浮动尺寸、动画和模糊。Noctalia 的按键仍写在 `binds.lua`。 |
 | `userprefs.lua` | 定义显示器、布局、外观、输入、动画、通用窗口规则、会话环境变量及通用启动回调。 |
 
 ### NixOS 与 Home Manager

@@ -52,3 +52,32 @@ function fastfetch --wraps fastfetch
         command fastfetch $argv
     end
 end
+
+function zr --description 'Use nh to rebuild a zenix NixOS configuration'
+    set -l action $argv[1]
+    switch "$action"
+        case switch test boot
+            set -e argv[1]
+        case '' -h --help
+            echo '用法: zr <switch|test|boot> [l|laptop|d|desktop] [nh 参数...]'
+            return 0
+        case '*'
+            printf '未知操作: %s。运行 zr --help 查看用法。\n' "$action" >&2
+            return 2
+    end
+
+    set -l flake_host laptop
+    switch "$argv[1]"
+        case l laptop
+            set -e argv[1]
+        case d desktop
+            set flake_host desktop
+            set -e argv[1]
+        case '' '-*'
+        case '*'
+            printf '未知主机: %s。运行 zr --help 查看用法。\n' "$argv[1]" >&2
+            return 2
+    end
+
+    command nh os $action --hostname $flake_host "$HOME/zenix" $argv
+end

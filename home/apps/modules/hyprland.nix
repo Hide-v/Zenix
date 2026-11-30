@@ -6,5 +6,6 @@
     # Noctalia uses hypr/noctalia.lua for its generated color template.
     "hypr/noctalia_rules.lua".source = ../hyprland/noctalia_rules.lua;
     "hypr/userprefs.lua".source = ../hyprland/userprefs.lua;
+    "hypr/hypridle.conf".source = ../hyprland/hypridle.conf;
   };
 }

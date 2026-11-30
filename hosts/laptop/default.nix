@@ -11,10 +11,44 @@
 
   nixpkgs.hostPlatform = lib.mkDefault "x86_64-linux";
 
+  time.timeZone = "Asia/Shanghai";
+  i18n.defaultLocale = "zh_CN.UTF-8";
+  i18n.extraLocales = [ "en_US.UTF-8/UTF-8" ];
+
+  programs.nh = {
+    enable = true;
+    flake = "/home/sweet/zenix";
+    clean = {
+      enable = true;
+      extraArgs = "--keep-since 7d --keep 5";
+    };
+  };
+
   boot.loader = {
     systemd-boot = {
       enable = true;
       configurationLimit = 5;
+
+      # CachyOS 的 Limine 通过这个固定路径启动当前 NixOS 引导代。
+      # 只在更新引导配置时生成 UKI，普通开机时直接使用已有镜像。
+      extraInstallCommands = ''
+        (
+          generation="$1"
+          uki_dir=${lib.escapeShellArg "${config.boot.loader.efi.efiSysMountPoint}/EFI/Linux"}
+          ${pkgs.coreutils}/bin/mkdir -p -- "$uki_dir"
+          tmp_dir=$(${pkgs.coreutils}/bin/mktemp -d "$uki_dir/.zenix-uki.XXXXXX")
+          trap '${pkgs.coreutils}/bin/rm -rf -- "$tmp_dir"' EXIT
+
+          ${pkgs.systemdUkify}/lib/systemd/ukify build \
+            --linux "$generation/kernel" \
+            --initrd "$generation/initrd" \
+            --stub "${config.systemd.package}/lib/systemd/boot/efi/linuxx64.efi.stub" \
+            --cmdline "init=$generation/init $(< "$generation/kernel-params")" \
+            --os-release "@$generation/etc/os-release" \
+            --output "$tmp_dir/nixos.efi"
+          ${pkgs.coreutils}/bin/mv -fT -- "$tmp_dir/nixos.efi" "$uki_dir/nixos.efi"
+        )
+      '';
     };
     efi = {
       efiSysMountPoint = "/boot";
@@ -35,29 +69,6 @@
   services.openssh = {
     enable = true;
     openFirewall = true;
-  };
-
-  # 供 CachyOS 的 Limine 直接启动：每次激活生成固定文件名的 UKI。
-  # UKI 内嵌内核、initrd 和命令行，因此 Limine 只需固定指向 /boot/EFI/Linux/nixos.efi。
-  system.activationScripts.zenix-uki = {
-    deps = [ ];
-    text = ''
-      uki=/boot/EFI/Linux
-      ${pkgs.coreutils}/bin/mkdir -p "$uki"
-      ${pkgs.coreutils}/bin/rm -f "$uki/.nixos.efi.tmp"
-      if ${pkgs.systemdUkify}/lib/systemd/ukify build \
-           --linux "$systemConfig/kernel" \
-           --initrd "$systemConfig/initrd" \
-           --stub "${config.systemd.package}/lib/systemd/boot/efi/linuxx64.efi.stub" \
-           --cmdline "init=$systemConfig/init ${lib.concatStringsSep " " config.boot.kernelParams}" \
-           --os-release "@$systemConfig/etc/os-release" \
-           --output "$uki/.nixos.efi.tmp"; then
-        ${pkgs.coreutils}/bin/mv -f "$uki/.nixos.efi.tmp" "$uki/nixos.efi"
-      else
-        ${pkgs.coreutils}/bin/rm -f "$uki/.nixos.efi.tmp"
-        echo "zenix-uki: failed to build /boot/EFI/Linux/nixos.efi" >&2
-      fi
-    '';
   };
 
   # 与这台虚拟机首次安装 NixOS 时的版本一致。

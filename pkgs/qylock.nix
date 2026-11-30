@@ -44,6 +44,8 @@ stdenvNoCC.mkDerivation {
     mkdir -p "$out/share/qylock" "$out/share/licenses/qylock"
     cp -r quickshell-lockscreen/{imports,shim,lock_shell.qml} "$out/share/qylock/"
     cp -r themes/R1999_1 "$out/share/qylock/"
+    mkdir -p "$out/share/sddm/themes"
+    cp -r themes/R1999_1 "$out/share/sddm/themes/"
     cp LICENSE "$out/share/licenses/qylock/"
     ln -sfn ${qt6.qt5compat}/lib/qt-6/qml/Qt5Compat/GraphicalEffects/private \
       "$out/share/qylock/imports/QtGraphicalEffects/private"

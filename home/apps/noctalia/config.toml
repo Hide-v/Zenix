@@ -52,26 +52,38 @@ show_events_card = false
 show_week_numbers = true
 
 [hooks]
-theme_mode_changed = 'bash "${NOCTALIA_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}}/noctalia/scripts/wallpaper-sync.sh"'
+theme_mode_changed = 'noctalia msg templates-apply && bash "${NOCTALIA_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}}/noctalia/scripts/wallpaper-sync.sh"'
 wallpaper_changed = 'bash "${NOCTALIA_CONFIG_HOME:-${XDG_CONFIG_HOME:-$HOME/.config}}/noctalia/scripts/wallpaper-theme.sh"'
 
-[idle]
-behavior_order = [ "lock", "screen-off", "lock-and-suspend" ]
+# hypridle handles idle timeouts and invokes qylock before sleep.
+[idle.behavior.lock]
+enabled = false
 
-    [idle.behavior.lock]
-    action = "lock"
-    enabled = true
-    timeout = 1800.0
+[idle.behavior.lock-and-suspend]
+enabled = false
 
-    [idle.behavior.lock-and-suspend]
-    action = "lock_and_suspend"
-    enabled = true
-    timeout = 3600.0
+[idle.behavior.screen-off]
+enabled = false
 
-    [idle.behavior.screen-off]
-    action = "screen_off"
-    enabled = true
-    timeout = 3600.0
+[lockscreen]
+enabled = false
+lock_before_suspend = false
+
+[[shell.session.actions]]
+action = "lock"
+command = "qylock-lock"
+
+[[shell.session.actions]]
+action = "suspend"
+
+[[shell.session.actions]]
+action = "logout"
+
+[[shell.session.actions]]
+action = "reboot"
+
+[[shell.session.actions]]
+action = "shutdown"
 
 [location]
 address = "乳山,中国"
@@ -285,6 +297,11 @@ wallpaper_scheme = "soft"
     [theme.templates]
     builtin_ids = [ "btop", "gtk3", "gtk4", "qt", "starship" ]
     community_ids = [ "vscode" ]
+
+    [theme.templates.user.kitty]
+    input_path = "templates/kitty.conf"
+    output_path = "$XDG_CONFIG_HOME/kitty/themes/noctalia-generated.conf"
+    post_hook = "pkill -USR1 -u $(id -u) -x 'kitty|[.]kitty-wrapped' || true"
 
 [wallpaper]
 directory = "~/Pictures/Wallpapers"

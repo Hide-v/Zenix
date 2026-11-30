@@ -71,7 +71,9 @@ zenix/
 
 ## Qylock
 
-`Super+L` 通过 `qylock-lock` 打开 Quickshell 锁屏，默认使用上游 `R1999_1`（Reverse: 1999 - I）主题。`profiles/desktop.nix` 安装主题并部署 `qylock` PAM 服务，解锁使用当前会话用户的系统密码。Noctalia 继续处理空闲和睡眠前锁屏。
+`Super+L` 通过 `qylock-lock` 打开 Quickshell 锁屏，默认使用上游 `R1999_1`（Reverse: 1999 - I）主题。`hypridle` 负责空闲与挂起前的锁定，Noctalia 自带的锁屏、息屏和挂起前锁定已关闭。`profiles/desktop.nix` 安装主题并部署 `qylock` PAM 服务，解锁使用当前会话用户的系统密码。
+
+`laptop` 启用 SDDM 的 Wayland 登录界面，主题同样是 `R1999_1`。开机后由 SDDM 显示 qylock 登录界面，选择 Hyprland 会话并用账号密码登录。若登录界面异常，可按 `Ctrl+Alt+F2` 进入 TTY，运行 `sudo systemctl stop sddm` 后从控制台执行 `start-hyprland`。
 
 ## Honk
 

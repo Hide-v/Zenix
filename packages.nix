@@ -2,6 +2,8 @@
 
 {
   system = with pkgs; [
+    nix-output-monitor
+    nvd
     vim
     neovim
     git
@@ -32,8 +34,10 @@
     pi
     magpie
     noctalia
+    hypridle
     playerctl # Noctalia 歌词插件依赖。
     trash-cli
+    localsend
   ];
 
   languages = with pkgs; {

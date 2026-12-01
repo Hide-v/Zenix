@@ -18,6 +18,11 @@ hl.bind(mod .. " + comma", hl.dsp.exec_cmd(ipc .. "settings-toggle"))
 hl.bind(mod .. " + V", hl.dsp.exec_cmd(ipc .. "panel-toggle clipboard"))
 hl.bind("ALT + Tab", hl.dsp.exec_cmd(ipc .. "window-switcher"))
 
+-- Noctalia IPC wallpaper and theme
+hl.bind(Mod .. "+ ALT + right", hl.dsp.exec_cmd(ipc .. "wallpaper-next"))
+hl.bind(Mod .. "+ ALT + left", hl.dsp.exec_cmd(ipc .. "wallpaper-previous"))
+hl.bind(Mod .. "+ R", hl.dsp.exec_cmd(ipc .. "theme-mode-toggle"))
+
 -- Session controls
 hl.bind(mod .. " + L", hl.dsp.exec_cmd("qylock-lock"))
 _F = { description = "[Window Management] logout menu" }

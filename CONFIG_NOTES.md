@@ -56,6 +56,10 @@ zenix/
 
 安装清单和应用配置分别引用。移除应用时，如果它还有单独的配置模块，也要移除相应引用。NixOS 和 Home Manager 的某些 `programs.*.enable` 选项会同时启用配置和安装软件包。使用这些选项时，为该包选定一个安装来源。如果对应模块支持关闭安装，可以让 `packages.nix` 负责包、模块负责配置。否则由模块安装，清单中省略该包。
 
+NUR 通过 `flake.nix` 的 `nur` input 引入，并以 overlay 形式加入 `pkgs`。需要使用 NUR 中的包时，引用 `pkgs.nur.repos.<用户名>.<包名>`；先用 `nix eval .#nixosConfigurations.laptop.pkgs.nur.repos --apply 'x: builtins.attrNames x'` 查看可用仓库。
+
+`elyoffice` 要求 Rust 1.98 或以上，而 `nixpkgs` 26.05 自带的是 Rust 1.95.0。`packages.nix` 通过 `rust-overlay` 的 `stable.latest` 为 `elyoffice` 覆盖 `rustPlatform`，并把同一套 `rust-bin` 工具链加入 `languages.rust`，供终端使用；当前版本为 1.100.1，包含 `rust-src`、`clippy` 和 `rustfmt`。`rust-analyzer` 仍由 nixpkgs 单独提供。
+
 ## Hyprland
 
 `laptop` 已引入 `profiles/desktop.nix`，由 `modules/system/session/hyprland.nix` 安装 Hyprland 并集成图形会话。`hosts/laptop/users.nix` 为本机的 `sweet` 加载 `home/apps/modules/hyprland.nix`，由 Home Manager 将 `home/apps/hyprland/` 的四个 Lua 文件链接到 `~/.config/hypr/`。主入口 `hyprland.lua` 只加载 `binds.lua`、`userprefs.lua` 和 `noctalia_rules.lua`。Kitty、Foot 和浏览器启动所用的 `xdg-settings`、`gtk-launch` 由 `packages.nix` 的用户组安装。

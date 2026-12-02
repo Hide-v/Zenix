@@ -1,80 +1,130 @@
 { pkgs }:
 
 {
+  # 全机安装的 CLI 工具，接到 environment.systemPackages。
   system = with pkgs; [
-    nix-output-monitor
-    nvd
-    vim
+    # === 编辑器与 IDE (Editors) ===
     neovim
+    vim
+
+    # === 开发与构建工具 (Development & Build Tools) ===
     git
-    openssh
-    wget
-    eza
     lazygit
-    ripgrep
+    tree-sitter
+
+    # === 文件与文本搜索 (Files & Search) ===
+    eza
     fd
     fzf
+    ripgrep
+    yazi
+
+    # === 网络与远程访问 (Network & Remote) ===
+    openssh
+    wget
+
+    # === 系统与硬件监控 (System & Hardware) ===
     btop
-    tree-sitter
+
+    # === Nix 辅助工具 (Nix Tooling) ===
+    nix-output-monitor
+    nvd
   ];
 
+  # 通过 Home Manager 安装的用户应用，接到 home.packages。
   user = with pkgs; [
-    kitty
-    gtk3 # 提供 gtk-launch，可直接启动默认浏览器的桌面入口。
-    xdg-utils
-    neovide
+    # === 编辑器与 IDE (Editors) ===
     helix
+    neovide
     vscode
+
+    # === 终端与 Shell 工具 (Terminal & Shell) ===
     fastfetch
+    kitty
     starship
     zoxide
+
+    # === 开发与构建工具 (Development & Build Tools) ===
     github-copilot-cli
-    maple-mono.NF-CN
+
+    # === 网络与桌面集成 (Network & Desktop Integration) ===
     google-chrome
-    pi
+    gtk3 # 提供 gtk-launch，可直接启动默认浏览器的桌面入口。
+    localsend
+    xdg-utils
+
+    # === 桌面环境与窗口管理 (Desktop & Window Management) ===
+    hypridle
     magpie
     noctalia
-    hypridle
+    pi
+
+    # === 多媒体与字体 (Multimedia & Fonts) ===
+    maple-mono.NF-CN
     playerctl # Noctalia 歌词插件依赖。
+
+    # === 系统工具 (System Utilities) ===
     trash-cli
-    localsend
   ];
 
+  # NUR 中的包，附带构建所需的 Rust 工具链覆盖。
+  nur =
+    let
+      rustToolchain = pkgs.rust-bin.stable.latest.default;
+      rustPlatform = pkgs.makeRustPlatform {
+        rustc = rustToolchain;
+        cargo = rustToolchain;
+      };
+    in
+    with pkgs; [
+      (nur.repos.mio.elyoffice.override { inherit rustPlatform; })
+    ];
+
+  # 仅 unstable 分支提供的包。
+  unstable = with pkgs.unstable; [
+    wechat
+  ];
+
+  # 各语言的开发工具链，按语言分组。
   languages = with pkgs; {
+    # === Python ===
     python = [
       python3
       uv
     ];
 
+    # === C/C++ ===
     cpp = [
       clang-tools
       cmake
-      xmake
       gdb
+      xmake
     ];
 
+    # === Go ===
     go = [
-      go
-      gopls
-      golangci-lint
-      gofumpt
       delve
+      go
+      gofumpt
+      golangci-lint
+      gopls
     ];
 
+    # === Rust ===
     rust = [
-      (lib.lowPrio rustup) # 同名命令优先使用下方独立安装的工具。
+      (rust-bin.stable.latest.default.override {
+        extensions = [ "rust-src" ];
+      })
       rust-analyzer
-      rustPlatform.rustLibSrc
-      clippy
-      rustfmt
     ];
 
+    # === Lua ===
     lua = [
+      lua-language-server
       lua5_4
       lua54Packages.luarocks
-      lua-language-server
-      stylua
       selene
+      stylua
     ];
   };
 }

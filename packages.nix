@@ -126,5 +126,12 @@
       selene
       stylua
     ];
+
+    # === Nix ===
+    nix = [
+      deadnix
+      nixd
+      statix
+    ];
   };
 }

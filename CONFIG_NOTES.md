@@ -90,11 +90,10 @@ sudo nixos-rebuild switch --flake .#laptop
 honk-core --version
 ```
 
-从宿主机通过 SSH 传输 `/etc/honk/config.dae`、`config.d/` 和当前使用的两份 Geo 数据。归档含订阅凭据，SSH 会在虚拟机的 `sweet` 家目录生成权限为 `0600` 的临时文件，并打印其路径：
+从宿主机通过 SSH 传输 `/etc/honk/config.dae` 和 `config.d/`。归档含订阅凭据，SSH 会在虚拟机的 `sweet` 家目录生成权限为 `0600` 的临时文件，并打印其路径：
 
 ```bash
-tar -C / -cf - etc/honk/config.dae etc/honk/config.d \
-  var/lib/honk/geoip.dat var/lib/honk/geosite.dat |
+tar -C / -cf - etc/honk/config.dae etc/honk/config.d |
   ssh sweet@192.168.122.3 'set -l archive (mktemp "$HOME/honk-migration.XXXXXX.tar"); and cat >"$archive"; and printf "%s\n" "$archive"'
 ```
 
@@ -108,7 +107,6 @@ tar -xf "$honk_archive" -C "$honk_stage" &&
   sudo install -d -m 0700 /etc/honk /etc/honk/config.d /var/lib/honk &&
   sudo install -m 0600 "$honk_stage/etc/honk/config.dae" /etc/honk/config.dae &&
   sudo install -m 0600 "$honk_stage/etc/honk/config.d/"*.dae /etc/honk/config.d/ &&
-  sudo install -m 0644 "$honk_stage/var/lib/honk/"{geoip,geosite}.dat /var/lib/honk/ &&
   rm -r -- "$honk_stage" "$honk_archive"
 ```
 
@@ -122,7 +120,29 @@ sudo journalctl -u honk-core -b -n 50 --no-pager
 
 在宿主机运行 `ssh -N -L 127.0.0.1:19090:127.0.0.1:9090 sweet@192.168.122.3`，然后在宿主机浏览器打开 `http://127.0.0.1:19090/ui/`。首次访问时创建管理员密码，再在面板里查看订阅和节点是否已加载。当前有一条订阅走 `direct`，另一条走 `Proxy`。虚拟机首次启动时，走 `direct` 的订阅需要先下载到可用节点，供 `Proxy` 组拉取另一条订阅。[Honk 首次订阅启动指南](https://github.com/daeuniverse/honk/blob/v0.1.0-beta.7/doc/en/reference/subscription.md#first-start-when-the-subscription-url-is-blocked)
 
-Honk 用 `--store db` 在首次启动时将 `.dae` 配置导入 `/var/lib/honk/state/honk.db`，此后使用数据库中的活跃修订。上面的迁移以宿主机磁盘上的配置为准。如果要迁移宿主机在 doona 里保存的最新修订，先在宿主机用 `sudo honk-core --store db config export --out <新文件路径>` 导出。将导出的文件和两份 Geo 数据传到虚拟机，以导出文件作为唯一的 `/etc/honk/config.dae`，首次启动前把其中的 `0.0.0.0:9090` 改为 `127.0.0.1:9090`。导出文件也含订阅凭据。[Honk 数据库模式文档](https://github.com/daeuniverse/honk/blob/v0.1.0-beta.7/doc/en/reference/api.md#configuration-db---store-db)
+Honk 用 `--store db` 在首次启动时将 `.dae` 配置导入 `/var/lib/honk/state/honk.db`，此后使用数据库中的活跃修订。上面的迁移以宿主机磁盘上的配置为准。如果要迁移宿主机在 doona 里保存的最新修订，先在宿主机用 `sudo honk-core --store db config export --out <新文件路径>` 导出。将导出的文件传到虚拟机，以导出文件作为唯一的 `/etc/honk/config.dae`，首次启动前把其中的 `0.0.0.0:9090` 改为 `127.0.0.1:9090`。导出文件也含订阅凭据。`assets.geodata` 同样属于数据库中的活跃修订，后续调整走 doona 面板写入。[Honk 数据库模式文档](https://github.com/daeuniverse/honk/blob/v0.1.0-beta.7/doc/en/reference/api.md#configuration-db---store-db)
+
+第一次启动后，直接修改 `/etc/honk/config.dae` 或 `config.d/` 不会改变数据库中已经生效的修订。需要恢复 `~/Temp/honk` 这份快照时，先停止服务，再安装配置；如果要连同 `state/` 里的数据库一起恢复，必须把 `honk.db`、`honk.db-wal`、`honk.db-shm` 一起复制到 `/var/lib/honk/state/`，并在停止服务后操作，避免复制到活动 SQLite 数据库。
+
+```bash
+sudo systemctl stop honk-core
+sudo install -d -m 0700 /etc/honk /etc/honk/config.d /var/lib/honk/state
+sudo install -m 0600 ~/Temp/honk/config.dae /etc/honk/config.dae
+sudo install -m 0600 ~/Temp/honk/config.d/*.dae /etc/honk/config.d/
+# 仅在明确要恢复数据库时执行：
+# sudo install -m 0600 ~/Temp/honk/state/honk.db* /var/lib/honk/state/
+sudo systemctl start honk-core
+```
+
+当前快照的 `config.d/api.dae` 中 `native_api.listen` 是 `0.0.0.0:9090`。虚拟机只应通过 SSH 隧道访问 doona 时，将它改成 `127.0.0.1:9090`；如果配置已经导入数据库，要在 doona 面板里修改并重启，单纯改文件不会生效。
+
+### Geo 数据
+
+`geoip.dat` 和 `geosite.dat` 不由 Nix 提供，也不在迁移范围内：上游发行包只含 `honk-core` 二进制和许可证，`pkgs/honk-core.nix` 也只安装这些内容。两份数据由 honk 的 `assets.geodata` 子系统下载和维护。
+
+当前快照在 `assets.geodata` 中显式使用 `gh-proxy.com` 镜像获取 MetaCubeX 的 `geosite.dat` 和 `geoip.dat`，并把 `assets.geodata.route` 设为 `direct`。服务单元的 `DAE_LOCATION_ASSET=/var/lib/honk` 让 asset 查找覆盖 `StateDirectory`；若日志仍报告 `required geo asset not found`，先确认下载结果实际落在哪个目录，再调整这个变量。手工拷贝 `.dat` 到 asset 目录不是受支持的方式：honk 不会因为文件存在就导入它，只在缺少 asset 时退化为让 `geoip:`、`geosite:` matcher 不可用。
+
+需要自动更新或换镜像时，在 doona 面板的配置编辑器里修改 `assets.geodata`，例如启用自动更新、设置更新间隔，或把下载走可出网的代理组。保存前由面板调用 `/api/v1/config/validate` 校验，保存后重启服务；`assets.geodata` 的改动只在重启时生效。随后在面板的 Geodata 页面点击更新，或先 `POST /api/v1/auth/login` 取得令牌再 `POST /api/v1/geodata/update`；用 `GET /api/v1/geodata` 查看两个源的时间戳。若镜像没有可用的 `.sha256sum`，把 `geodata.verify_checksum` 设为 `false`。
 
 等实际代理连通性验证通过后，再取消注释 `packages.nix` 中的 `google-chrome` 并重建。
 

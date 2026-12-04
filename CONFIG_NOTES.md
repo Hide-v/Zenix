@@ -104,11 +104,13 @@ honk_archive=/home/sweet/honk-migration.XXXXXX.tar
 honk_stage=$(mktemp -d)
 tar -xf "$honk_archive" -C "$honk_stage" &&
   sed -i 's/0\.0\.0\.0:9090/127.0.0.1:9090/' "$honk_stage/etc/honk/config.d/api.dae" &&
-  sudo install -d -m 0700 /etc/honk /etc/honk/config.d /var/lib/honk &&
-  sudo install -m 0600 "$honk_stage/etc/honk/config.dae" /etc/honk/config.dae &&
-  sudo install -m 0600 "$honk_stage/etc/honk/config.d/"*.dae /etc/honk/config.d/ &&
+  install -d -m 0770 /etc/honk /etc/honk/config.d /var/lib/honk &&
+  install -m 0660 "$honk_stage/etc/honk/config.dae" /etc/honk/config.dae &&
+  install -m 0660 "$honk_stage/etc/honk/config.d/"*.dae /etc/honk/config.d/ &&
   rm -r -- "$honk_stage" "$honk_archive"
 ```
+
+`/etc/honk`、`/etc/honk/config.d`、`/var/lib/honk` 由 `modules/system/network/honk.nix` 建成 `sweet:users` 的 `0770`，因此改配置、替换 `.dat`、复制 `state/` 快照都不再需要 `sudo`，`other` 仍不可访问。`honk-core` 以 `root:users` 运行并设 `UMask = 0007`，它新建的 `honk.db` 和下载的 `.dat` 是 `root:users 0660`，同样可以直接改写。代价是 `honk.db` 与 `.dae` 里的订阅凭据对 `users` 组成员可读，配置本身也变成普通用户可写；这台机器只有 `sweet` 一个普通账号且已在 `wheel` 组，实际权限面没有扩大。若某个文件是用 `sudo install` 装进去的，执行一次 `sudo systemd-tmpfiles --create` 即可把属主和模式修回预期值。
 
 文件安装成功后，启动服务并查看日志。安装好配置后，`honk-core` 也会随虚拟机开机启动。
 
@@ -126,11 +128,11 @@ Honk 用 `--store db` 在首次启动时将 `.dae` 配置导入 `/var/lib/honk/s
 
 ```bash
 sudo systemctl stop honk-core
-sudo install -d -m 0700 /etc/honk /etc/honk/config.d /var/lib/honk/state
-sudo install -m 0600 ~/Temp/honk/config.dae /etc/honk/config.dae
-sudo install -m 0600 ~/Temp/honk/config.d/*.dae /etc/honk/config.d/
+install -d -m 0770 /etc/honk /etc/honk/config.d /var/lib/honk/state
+install -m 0660 ~/Temp/honk/config.dae /etc/honk/config.dae
+install -m 0660 ~/Temp/honk/config.d/*.dae /etc/honk/config.d/
 # 仅在明确要恢复数据库时执行：
-# sudo install -m 0600 ~/Temp/honk/state/honk.db* /var/lib/honk/state/
+# install -m 0660 ~/Temp/honk/state/honk.db* /var/lib/honk/state/
 sudo systemctl start honk-core
 ```
 

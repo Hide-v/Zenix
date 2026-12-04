@@ -17,18 +17,18 @@ in
     "nft_queue"
   ];
 
-  # 目录保持 0700，只给桌面用户附加浏览用的 ACL，不放开 other。
+  # 配置和数据目录归桌面用户所有，users 组拥有读写执行权限，other 保持关闭。
+  # 这样 sweet 无需 sudo 即可改配置、替换 .dat 和复制 state 快照。
+  # 人工安装文件后文件属主仍是 root，执行一次 sudo systemd-tmpfiles --create 即可修正。
   systemd.tmpfiles.rules = [
-    "d /etc/honk 0700 root root -"
-    "d /etc/honk/config.d 0700 root root -"
-    "a+ /etc/honk - - - - u:${browseUser}:r-x"
-    "a+ /etc/honk/config.d - - - - u:${browseUser}:r-x"
-    "a+ /var/lib/honk - - - - u:${browseUser}:r-x"
-    "a+ /var/lib/honk/state - - - - u:${browseUser}:r-x"
-    "a+ /etc/honk/*.dae - - - - u:${browseUser}:r--"
-    "a+ /etc/honk/config.d/*.dae - - - - u:${browseUser}:r--"
-    "a+ /var/lib/honk/*.dat - - - - u:${browseUser}:r--"
-    "a+ /var/lib/honk/state/honk.db* - - - - u:${browseUser}:r--"
+    "d /etc/honk 0770 ${browseUser} users -"
+    "d /etc/honk/config.d 0770 ${browseUser} users -"
+    "d /var/lib/honk 0770 ${browseUser} users -"
+    "d /var/lib/honk/state 0770 ${browseUser} users -"
+    "z /etc/honk/config.dae 0660 ${browseUser} users -"
+    "z /etc/honk/config.d/*.dae 0660 ${browseUser} users -"
+    "z /var/lib/honk/*.dat 0660 ${browseUser} users -"
+    "z /var/lib/honk/state/honk.db* 0660 ${browseUser} users -"
   ];
 
   systemd.services.honk-core = {
@@ -42,12 +42,13 @@ in
 
     serviceConfig = {
       # Geo 数据（geoip.dat、geosite.dat）不随包提供，由 honk 的 assets.geodata
-      # 子系统自行下载。这里显式让 asset 查找覆盖 StateDirectory。
+      # 子系统自行下载。这里显式把 asset 查找指向配置目录。
       Environment = [ "DAE_LOCATION_ASSET=/var/lib/honk" ];
       Type = "notify";
       User = "root";
-      StateDirectory = "honk";
-      StateDirectoryMode = "0700";
+      # 目录所有权由 tmpfiles 决定，不用 StateDirectory，避免每次启动把
+      # /var/lib/honk 重置成 root:root 0700。
+      Group = "users";
       WorkingDirectory = "/var/lib/honk";
       ExecStart = "${honk}/bin/honk-core --config ${configFile} --store db --disable-timestamp";
       ExecReload = "${honk}/bin/honk-core reload";
@@ -56,7 +57,8 @@ in
       TimeoutStopSec = "30s";
       LimitNOFILE = 1048576;
       LimitMEMLOCK = "infinity";
-      UMask = "0077";
+      # 服务新建的文件（honk.db、下载的 .dat）归组 users，桌面用户可直接改写。
+      UMask = "0007";
     };
   };
 }

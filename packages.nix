@@ -50,6 +50,11 @@
     # === 开发与构建工具 (Development & Build Tools) ===
     github-copilot-cli
 
+    # === Git 凭据与 GPG (Git Credentials & GPG) ===
+    git-credential-manager
+    pass
+    pinentry-qt
+
     # === 网络与桌面集成 (Network & Desktop Integration) ===
     google-chrome
     gtk3 # 提供 gtk-launch，可直接启动默认浏览器的桌面入口。

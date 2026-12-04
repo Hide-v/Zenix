@@ -10,6 +10,15 @@ if isatty stdin
     set -gx GPG_TTY (tty)
 end
 
+# 向 gpg-agent 预填私钥口令，供 pass 和 GCM 在非交互场景解密。
+# 口令文件是本地机密（0600），不入库；文件不存在时静默跳过。
+if command -q gpg-preset-passphrase; and test -r ~/.config/gpg/passphrase
+    for grip in (gpg --batch --with-colons --with-keygrip -K 2>/dev/null |
+            string match -r '^grp:::::::::([0-9A-F]+):' --groups-only)
+        gpg-preset-passphrase --preset $grip <~/.config/gpg/passphrase >/dev/null 2>&1
+    end
+end
+
 starship init fish | source
 zoxide init fish | source
 

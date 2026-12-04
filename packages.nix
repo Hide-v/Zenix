@@ -7,6 +7,9 @@
     neovim
     vim
 
+    # === 光标主题 (Cursor Themes) ===
+    bibata-cursors
+
     # === 开发与构建工具 (Development & Build Tools) ===
     git
     lazygit

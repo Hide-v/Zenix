@@ -15,11 +15,8 @@
     lazygit
     tree-sitter
 
-    # === 文件与文本搜索 (Files & Search) ===
+    # === 文件管理 (File Managers) ===
     eza
-    fd
-    fzf
-    ripgrep
     yazi
 
     # === 网络与远程访问 (Network & Remote) ===
@@ -46,6 +43,13 @@
     kitty
     starship
     zoxide
+
+    # === 文件与文本搜索 (Files & Search) ===
+    # fish 的 fzf 补全与 Ctrl+F / Ctrl+G 依赖这四个命令，必须随用户环境安装。
+    bat
+    fd
+    fzf
+    ripgrep
 
     # === 开发与构建工具 (Development & Build Tools) ===
     github-copilot-cli

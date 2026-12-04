@@ -85,7 +85,12 @@
 
   # 仅 unstable 分支提供的包。
   unstable = with pkgs.unstable; [
-    wechat
+    # 微信在 Wayland 下点击偏移、截图异常，强制以 XWayland 客户端运行。
+    (wechat.overrideAttrs (old: {
+      preFixup = (old.preFixup or "") + ''
+        wrapProgram "$out/bin/wechat" --set QT_QPA_PLATFORM xcb
+      '';
+    }))
   ];
 
   # 各语言的开发工具链，按语言分组。

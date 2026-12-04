@@ -104,13 +104,13 @@ honk_archive=/home/sweet/honk-migration.XXXXXX.tar
 honk_stage=$(mktemp -d)
 tar -xf "$honk_archive" -C "$honk_stage" &&
   sed -i 's/0\.0\.0\.0:9090/127.0.0.1:9090/' "$honk_stage/etc/honk/config.d/api.dae" &&
-  install -d -m 0770 /etc/honk /etc/honk/config.d /var/lib/honk &&
-  install -m 0660 "$honk_stage/etc/honk/config.dae" /etc/honk/config.dae &&
-  install -m 0660 "$honk_stage/etc/honk/config.d/"*.dae /etc/honk/config.d/ &&
+  install -d -m 0750 /etc/honk /etc/honk/config.d /var/lib/honk &&
+  install -m 0640 "$honk_stage/etc/honk/config.dae" /etc/honk/config.dae &&
+  install -m 0640 "$honk_stage/etc/honk/config.d/"*.dae /etc/honk/config.d/ &&
   rm -r -- "$honk_stage" "$honk_archive"
 ```
 
-`/etc/honk`、`/etc/honk/config.d`、`/var/lib/honk` 由 `modules/system/network/honk.nix` 建成 `sweet:users` 的 `0770`，因此改配置、替换 `.dat`、复制 `state/` 快照都不再需要 `sudo`，`other` 仍不可访问。`honk-core` 以 `root:users` 运行并设 `UMask = 0007`，它新建的 `honk.db` 和下载的 `.dat` 是 `root:users 0660`，同样可以直接改写。代价是 `honk.db` 与 `.dae` 里的订阅凭据对 `users` 组成员可读，配置本身也变成普通用户可写；这台机器只有 `sweet` 一个普通账号且已在 `wheel` 组，实际权限面没有扩大。若某个文件是用 `sudo install` 装进去的，执行一次 `sudo systemd-tmpfiles --create` 即可把属主和模式修回预期值。
+`/etc/honk`、`/etc/honk/config.d`、`/var/lib/honk` 由 `modules/system/network/honk.nix` 建成 `sweet:users` 的 `0750`：目录属主是 `sweet`，所以增删文件、替换 `.dat`、恢复快照都不用再 `sudo`，而 group 与 other 没有写位。honk 会校验配置库路径，目录或 `honk.db*` 只要对 group 可写就会直接拒绝启动并报 `configuration database path is unsafe`，所以这些目录不能写成 `0770`，服务也必须保持 `UMask = 0077`。`state/` 固定为 `root:root 0700`，`honk.db*` 是 `0600 root:root`；其余文件由 `z` 规则修正为 `0640 sweet:users`，可直接读取和编辑。代价是 `.dae` 与 `honk.db` 中的订阅凭据对 `users` 组可读；这台机器只有 `sweet` 一个普通账号且已在 `wheel` 组，实际权限面没有扩大。用 `sudo install` 装进去的文件，执行一次 `sudo systemd-tmpfiles --create` 就能把属主和模式修回预期值。
 
 文件安装成功后，启动服务并查看日志。安装好配置后，`honk-core` 也会随虚拟机开机启动。
 
@@ -128,11 +128,12 @@ Honk 用 `--store db` 在首次启动时将 `.dae` 配置导入 `/var/lib/honk/s
 
 ```bash
 sudo systemctl stop honk-core
-install -d -m 0770 /etc/honk /etc/honk/config.d /var/lib/honk/state
-install -m 0660 ~/Temp/honk/config.dae /etc/honk/config.dae
-install -m 0660 ~/Temp/honk/config.d/*.dae /etc/honk/config.d/
+install -d -m 0750 /etc/honk /etc/honk/config.d
+install -d -m 0700 /var/lib/honk/state
+install -m 0640 ~/Temp/honk/config.dae /etc/honk/config.dae
+install -m 0640 ~/Temp/honk/config.d/*.dae /etc/honk/config.d/
 # 仅在明确要恢复数据库时执行：
-# install -m 0660 ~/Temp/honk/state/honk.db* /var/lib/honk/state/
+# sudo install -m 0600 ~/Temp/honk/state/honk.db* /var/lib/honk/state/
 sudo systemctl start honk-core
 ```
 

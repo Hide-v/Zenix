@@ -79,6 +79,54 @@ NUR 通过 `flake.nix` 的 `nur` input 引入，并以 overlay 形式加入 `pkg
 
 `laptop` 启用 SDDM 的 Wayland 登录界面，主题同样是 `R1999_1`。开机后由 SDDM 显示 qylock 登录界面，选择 Hyprland 会话并用账号密码登录；同时提供 `Hyprland` 和 `Hyprland (UWSM)` 两个入口，`programs.hyprland.withUWSM = true` 已启用，二者都应能正常进入桌面。若登录界面异常，可按 `Ctrl+Alt+F2` 进入 TTY，运行 `sudo systemctl stop sddm` 后从控制台执行 `start-hyprland`。
 
+## Git 凭据（GCM + pass + GPG）
+
+链路与 `~/Documents/docs/Git_docs/GCM-pass-GPG存储Git密钥.md` 一致，差异是这里全部声明式管理：GCM 从 GitHub 取得 token，用 GPG 公钥加密后写入 `~/.password-store/`；解密时由 gpg-agent 提供已缓存的口令，不弹 pinentry。
+
+| 组成 | 位置 |
+| --- | --- |
+| `git` | `packages.nix` 的 `system` 组，`programs.git.package = null` 避免重复安装 |
+| `gnupg` | `home/apps/modules/gpg.nix` 的 `programs.gpg.enable` |
+| `pass`、`git-credential-manager`、`pinentry-qt` | `packages.nix` 的 `user` 组 |
+| Git 配置 | `programs.git.settings` 生成 `~/.config/git/config`：`credential.helper = manager`、`credential.credentialStore = gpg`、`credential.https://github.com.provider = github` |
+| gpg-agent | `services.gpg-agent`：`allow-preset-passphrase`，`default-cache-ttl`/`max-cache-ttl` 均为 31536000 |
+| 口令预填 | `home/apps/fish/zenix.fish`，交互式 Shell 启动时遍历所有 `grp` 记录依次 `gpg-preset-passphrase --preset` |
+
+和原文档相比有两点不同：
+
+- 不硬编码 Keygrip。Fish 从 `gpg --with-colons --with-keygrip -K` 读取 `grp` 行，主密钥和加密子密钥都会预填，换机器或重建密钥后无需改配置。
+- 不使用 `/usr/lib/gnupg/gpg-preset-passphrase`。NixOS 上该命令由 `gnupg` 安装到 profile 的 `bin`，直接用命令名。
+
+本机当前密钥为 `Hide-v <vcmingri19@outlook.com>`：主密钥 `B1942A8B488A8538`，加密子密钥 `FD08B366087A9184`，`~/.password-store/.gpg-id` 对应主密钥指纹。
+
+口令文件是本地机密，不进仓库，需要手动创建：
+
+```fish
+mkdir -p ~/.config/gpg
+install -m 600 /dev/null ~/.config/gpg/passphrase
+read -rs -P 'GPG Passphrase: ' pw; printf '%s' $pw > ~/.config/gpg/passphrase; set -e pw
+stat -c '%a %n' ~/.config/gpg/passphrase   # 期望 600
+tr -cd '\n' < ~/.config/gpg/passphrase | wc -c   # 期望 0
+```
+
+必须用 `printf '%s'`，多一个换行缓存里就是错误口令，解密会报“损坏的密码”。
+
+验证：
+
+```fish
+# 新开一个交互式 Fish，应已自动预填
+fish -i -c 'gpg-connect-agent "KEYINFO --list" /bye'   # 对应 Keygrip 行出现 1
+printf x | gpg -e -r sweet -o /tmp/t.gpg
+gpg --batch --pinentry-mode loopback --passphrase-file ~/.config/gpg/passphrase -d /tmp/t.gpg  # 期望 x
+gpg --batch --pinentry-mode error -d /tmp/t.gpg   # 只靠缓存也应成功
+pass show git/https/github.com/Hide-v
+rm -f /tmp/t.gpg
+```
+
+排错要点：`pass show` 一直为空说明 `credentialStore` 不是 `gpg`；报告缺少 pinentry 说明缓存未命中，先确认口令文件和 Keygrip；agent 状态异常时执行 `gpgconf --kill gpg-agent && gpgconf --launch gpg-agent`。切换 `credentialStore` 后端不会迁移旧凭据，需要重新认证一次。
+
+首次认证对已有 HTTPS remote 执行一次 `git push`，或 clone 一个私有仓库，走完 GCM 的 GitHub OAuth 后凭据落在 `~/.password-store/git/https/github.com/Hide-v`。预填只在交互式 Fish 中执行，桌面启动的图形程序不经过 Fish，仍可能弹 pinentry，靠 agent 的长 TTL 在首次解锁后复用。
+
 ## Honk
 
 `laptop` 通过 systemd 运行 daeuniverse 的 `honk-core`。和宿主机一样，`wan_interface: auto` 会选默认路由的网卡，在这台虚拟机上是 `enp1s0`，只接管虚拟机自身的流量。Honk 需要 Linux 6.12 或以上及内核 BTF。

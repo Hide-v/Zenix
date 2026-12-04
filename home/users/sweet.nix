@@ -28,9 +28,11 @@
       # 生成器自身只负责"输出候选"，不执行任何打开动作：
       # 补全场景里 fish 会把这些行当作候选补到命令行，
       # 快捷键场景里由调用方用 commandline 插进去。
+      # 刻意不用 --height：全屏 fzf 走 alternate screen，退出后整屏恢复，
+      # 不会和 fish 的提示符行抢绘制，避免插入结果被残留字符污染。
       __zenix_fzf_files = ''
         fd --type f --hidden --exclude .git --color=never \
-            | fzf --ansi --layout=reverse --height=60% \
+            | fzf --ansi --layout=reverse \
                   --prompt='file> ' \
                   --preview 'bat --color=always --style=numbers --line-range=:200 -- {}' \
                   --preview-window='right,60%,border-left'
@@ -40,7 +42,7 @@
       # 比 fd 更贴合"当前仓库"的语义。
       __zenix_fzf_rg_files = ''
         rg --files --hidden --glob '!.git' --color=never \
-            | fzf --ansi --layout=reverse --height=60% \
+            | fzf --ansi --layout=reverse \
                   --prompt='rg --files> ' \
                   --preview 'bat --color=always --style=numbers --line-range=:200 -- {}' \
                   --preview-window='right,60%,border-left'
@@ -51,7 +53,7 @@
       # 真正过滤由 ripgrep 完成；{q} 由 fzf 负责 shell 转义，不要自己加引号。
       __zenix_fzf_rg_lines = ''
         set -l rg_prefix 'rg --column --line-number --no-heading --color=always --smart-case --hidden --glob "!.git"'
-        fzf --ansi --disabled --layout=reverse --height=60% \
+        fzf --ansi --disabled --layout=reverse \
             --prompt='rg> ' \
             --delimiter ':' \
             --bind "start:reload:$rg_prefix {q}" \
@@ -61,19 +63,35 @@
       '';
 
       # Ctrl+F 的兜底实现：把选中的文件路径插到光标处，不执行。
+      # 进入 fzf 前和插入后各重绘一次：让 fish 先把当前行画干净，
+      # 全屏 fzf 退出后再按最新缓冲区重绘。commandline -i 本身会把光标
+      # 停在插入文本之后，不需要额外调整位置。
       __zenix_insert_fd = ''
+        commandline -f repaint
         set -l file (__zenix_fzf_files)
-        test -n "$file"; or return
+        if test -z "$file"
+            commandline -f repaint
+            return
+        end
         commandline -i -- (string escape -- $file)
+        commandline -f repaint
       '';
 
       # Ctrl+G 的兜底实现：内容搜索后只取文件路径插入，行号留在预览里参考。
       __zenix_insert_rg = ''
+        commandline -f repaint
         set -l line (__zenix_fzf_rg_lines)
-        test -n "$line"; or return
+        if test -z "$line"
+            commandline -f repaint
+            return
+        end
         set -l parts (string split -m 1 : -- $line)
-        test -n "$parts[1]"; or return
+        if test -z "$parts[1]"
+            commandline -f repaint
+            return
+        end
         commandline -i -- (string escape -- $parts[1])
+        commandline -f repaint
       '';
     };
 

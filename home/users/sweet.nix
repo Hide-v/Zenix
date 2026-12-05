@@ -97,40 +97,22 @@
 
     interactiveShellInit = ''
       # ---------------------------------------------------------------------
-      # Fish 补全机制
+      # Tab 与 fzf 的分工
       #
-      # complete -c <命令> -x -a '<生成器>'
-      #   -c  指定被补全的命令名。
-      #   -x  等价于 -f -r：禁用 fish 默认的路径补全，只保留下面 -a 的候选。
-      #   -a  候选生成器。用户按 Tab 时 fish 在命令替换里执行这段脚本，
-      #       把 stdout 的每一行当成一个候选；用户选定后 fish 把该行作为
-      #       参数插入命令行。因此生成器里的 fzf 只负责挑选和输出文本，
-      #       真正的执行（例如启动 nvim）仍然发生在用户按下回车之后。
-      #   -n  附加条件，条件不成立时这条规则不生效，fish 退回默认补全。
-      #       commandline -opc 给出当前命令行里已经完整的词（不含正在输入的
-      #       这个词），commandline -ct 给出正在输入的这个词。
+      # 这里不再用 `complete -c <命令> -x -a '<生成器>'` 把 fzf 挂到 Tab 上：
+      # -x 等价于 -f -r，会禁用 fish 默认的路径补全，一旦生成器在补全上下文里
+      # 跑不起来（fzf 拿不到终端、被中断等），候选为空，Tab 看起来就完全失灵。
+      # 现在 Tab 交回 fish 原生补全，fzf 只在 Shift+Tab 上触发。
       #
-      # 注意：`**`（递归通配符）的展开由 fish 内部完成，不是补全规则，
-      # 无法用 complete 拦截；需要"在任意位置模糊选文件"时用下面的 Ctrl+F。
+      # Shift+Tab 在终端里发的是 CSI Z（\e[Z），fish 默认没有占用这个键。
+      # 分别绑定 default（emacs 编辑模式的键表）与 insert 两种模式。
       # ---------------------------------------------------------------------
 
-      # 场景 A：nvim / vim 的参数补全走 fd + fzf + bat 预览。
-      # 正在输入 '-' 开头的选项时让位给 fish 的默认行为，避免弹出文件列表。
-      complete -c nvim -x \
-          -n 'not string match -q -- "-*" (commandline -ct)' \
-          -a '(__zenix_fzf_files)'
-      complete -c vim -x \
-          -n 'not string match -q -- "-*" (commandline -ct)' \
-          -a '(__zenix_fzf_files)'
+      bind --mode default \e\[Z __zenix_insert_fd
+      bind --mode insert \e\[Z __zenix_insert_fd
 
-      # 场景 B：rg 的第一个位置参数是正则模式，第二个参数起才是路径。
-      # 已经敲了至少两个词（rg <模式> <Tab>）时才给出 rg --files 的模糊列表。
-      complete -c rg -x \
-          -n 'test (count (commandline -opc)) -ge 2' \
-          -a '(__zenix_fzf_rg_files)'
-
-      # 快捷键兜底：把选中的路径插入当前光标位置，而不是直接打开。
-      # 注意这会覆盖 fish 默认的 Ctrl+F（forward-char）与 Ctrl+G。
+      # 其余快捷键保持原样：Ctrl+F 同 Shift+Tab，Ctrl+G 走 ripgrep 内容搜索。
+      # 注意这会覆盖 fish 默认的 Ctrl+F（forward-char）。
       bind \cf __zenix_insert_fd
       bind \cg __zenix_insert_rg
     '';

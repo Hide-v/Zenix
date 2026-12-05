@@ -24,6 +24,12 @@
     };
   };
 
+  # CachyOS 打过补丁的内核，命名空间由 flake 的
+  # nix-cachyos-kernel.overlays.pinned 提供（固定用该 input 自带的 nixpkgs，
+  # 保证能命中它的二进制缓存，不必在本机源码编译）。
+  # latest 是稳定版 + CachyOS 默认调优；要更长的支持周期改成 linuxPackages-cachyos-lts。
+  boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
+
   boot.loader = {
     systemd-boot = {
       enable = true;

@@ -197,6 +197,35 @@ sudo systemctl start honk-core
 
 等实际代理连通性验证通过后，再取消注释 `packages.nix` 中的 `google-chrome` 并重建。
 
+## 内核
+
+`laptop` 使用 [nix-cachyos-kernel](https://github.com/xddxdd/nix-cachyos-kernel) 提供的 CachyOS 补丁内核。`flake.nix` 用 `git+https://github.com/xddxdd/nix-cachyos-kernel?ref=release&shallow=1` 引入 `release` 分支，避开 `github:` 简写对 GitHub REST API 的依赖（该 API 被限流时无法求值），并引入 `nix-cachyos-kernel.overlays.pinned`。`pinned` 固定使用该 input 自带的 nixpkgs，与它 Hydra 产出的缓存二进制一一对应；换成 `overlays.default` 会改用本仓库的 nixpkgs，容易缓存未命中并触发源码编译。不要给这个 input 设置 `inputs.nixpkgs.follows`，否则补丁和内核版本可能对不上。
+
+内核版本在 `hosts/laptop/default.nix` 指定：
+
+```nix
+boot.kernelPackages = pkgs.cachyosKernels.linuxPackages-cachyos-latest;
+```
+
+可选变体都在 `pkgs.cachyosKernels` 下：`linuxPackages-cachyos-latest`（稳定版 + CachyOS 默认调优）、`linuxPackages-cachyos-lts`（长期支持）、`linuxPackages-cachyos-bore`（BORE 调度器）。回退到 nixpkgs 官方内核就删掉这一行，`boot.kernelPackages` 会回落到 `pkgs.linuxPackages`。
+
+内核体积大，必须走二进制缓存。`modules/system/nix/binary-cache.nix` 已经加入 `https://cache.lantian.pub/lantian` 和对应公钥 `lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ=`。这份配置只在切换到新代之后才写进 `/etc/nix/nix.conf`，所以第一次启用内核时要在当前命令里直接带上缓存，否则会在本机编译内核：
+
+```bash
+sudo nixos-rebuild switch --flake .#laptop \
+  --option extra-substituters https://cache.lantian.pub/lantian \
+  --option extra-trusted-public-keys "lantian:WVGO7vsRMSEN+h7Lp7kv6SAmrkEXgUGbbXm7jMDjBuQ="
+```
+
+之后升级内核只需更新输入再重建：
+
+```bash
+nix flake update nix-cachyos-kernel
+zr switch
+```
+
+`hosts/laptop/default.nix` 的 `systemd-boot.extraInstallCommands` 会用当前代的 `kernel` 和 `initrd` 重新生成 `EFI/Linux/nixos.efi`，换内核后这条路径会自动指向新镜像；`configurationLimit = 5` 内的旧代仍可在引导菜单里回滚。`modules/system/network/honk.nix` 的 `boot.kernelModules`（`nfnetlink_queue`、`nft_queue`）由新内核提供，若某代内核没有编入这些模块，`modprobe` 会在开机日志报错但不阻塞启动。
+
 ## 主机入口与共享配置
 
 `flake.nix` 从 `hosts/index.nix` 取得主机入口，并为已登记的主机统一引入 `profiles/base.nix`。国内镜像由 `modules/system/nix/binary-cache.nix` 管理，所有已登记主机共享，特殊主机可在自己的入口调整。代理由 `modules/system/network/proxy.nix` 单独管理，按主机启用。

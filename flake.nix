@@ -4,6 +4,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
+    nix-cachyos-kernel.url = "git+https://github.com/xddxdd/nix-cachyos-kernel?ref=release&shallow=1";
     pi.url = "git+https://github.com/earendil-works/pi.git?ref=stable&shallow=1";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.05";
@@ -23,7 +24,7 @@
     };
   };
 
-  outputs = { nixpkgs, nixpkgs-unstable, home-manager, magpie, pi, nur, rust-overlay, ... }: {
+  outputs = { nixpkgs, nixpkgs-unstable, nix-cachyos-kernel, home-manager, magpie, pi, nur, rust-overlay, ... }: {
     nixosConfigurations = nixpkgs.lib.mapAttrs (
       hostname: hostModule:
       nixpkgs.lib.nixosSystem {
@@ -37,6 +38,7 @@
               magpie.overlays.default
               nur.overlays.default
               rust-overlay.overlays.default
+              nix-cachyos-kernel.overlays.pinned
               (_final: prev: { pi = pi.packages.${prev.stdenv.hostPlatform.system}.pi; })
               (final: prev: {
                 unstable = import nixpkgs-unstable {

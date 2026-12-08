@@ -73,6 +73,8 @@ NUR 通过 `flake.nix` 的 `nur` input 引入，并以 overlay 形式加入 `pkg
 
 如果虚拟机上已有同名的手写 Lua 文件，先备份并按需合并到仓库，再由 Home Manager 管理这些路径。若虚拟机无法启动 Hyprland，先查看启动报错并检查虚拟显卡及其 3D 加速支持。
 
+会话启动时 `userprefs.lua` 用 `magpie tray` 拉起 magpie，只常驻菜单栏，不弹出主窗口；同时关闭了 magpie 自身的 `magpie autostart on`（它会写入 `~/.config/autostart/magpie.desktop`），避免登录时启动两次。需要主窗口时点托盘图标或运行 `magpie`，只想开快捷面板用 `magpie panel`。
+
 ## Qylock
 
 `Super+L` 通过 `qylock-lock` 打开 Quickshell 锁屏，默认使用上游 `R1999_1`（Reverse: 1999 - I）主题。`hypridle` 负责空闲与挂起前的锁定，Noctalia 自带的锁屏、息屏和挂起前锁定已关闭。`profiles/desktop.nix` 安装主题并部署 `qylock` PAM 服务，解锁使用当前会话用户的系统密码。

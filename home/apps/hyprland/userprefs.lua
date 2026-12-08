@@ -109,7 +109,7 @@ hl.on("hyprland.start", function()
 	hl.exec_cmd("noctalia")
 	hl.exec_cmd("hypridle")
 	hl.exec_cmd("fcitx5 -d")
-	hl.exec_cmd("magpie")
+	hl.exec_cmd("magpie tray") -- 只常驻菜单栏，不弹出主窗口
 end)
 
 -- Window geometry

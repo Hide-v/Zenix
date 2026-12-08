@@ -1,6 +1,6 @@
 # zenix
 
-zenix 是一套多主机 NixOS 配置，通过 Home Manager 管理用户环境。`flake.nix` 使用 NixOS `nixos-26.05` 和 Home Manager `release-26.05`，两者共用同一份 nixpkgs。已登记 `laptop`（默认 `x86_64-linux`）和它的用户 `sweet`，`desktop` 留待后续启用。
+zenix 是一套多主机 NixOS 配置，通过 Home Manager 管理用户环境。`flake.nix` 使用 NixOS `nixos-26.11` 和 Home Manager `release-26.11`，两者共用同一份 nixpkgs。已登记 `laptop`（默认 `x86_64-linux`）和它的用户 `sweet`，`desktop` 留待后续启用。
 
 ## 目录与文件
 
@@ -58,7 +58,24 @@ zenix/
 
 NUR 通过 `flake.nix` 的 `nur` input 引入，并以 overlay 形式加入 `pkgs`。需要使用 NUR 中的包时，引用 `pkgs.nur.repos.<用户名>.<包名>`；先用 `nix eval .#nixosConfigurations.laptop.pkgs.nur.repos --apply 'x: builtins.attrNames x'` 查看可用仓库。
 
-`elyoffice` 要求 Rust 1.98 或以上，而 `nixpkgs` 26.05 自带的是 Rust 1.95.0。`packages.nix` 通过 `rust-overlay` 的 `stable.latest` 为 `elyoffice` 覆盖 `rustPlatform`，并把同一套 `rust-bin` 工具链加入 `languages.rust`，供终端使用；当前版本为 1.100.1，包含 `rust-src`、`clippy` 和 `rustfmt`。`rust-analyzer` 仍由 nixpkgs 单独提供。
+`elyoffice` 要求 Rust 1.98 或以上。`nixpkgs` 26.11 自带的 rustc 是 1.99.1，已经满足要求；`packages.nix` 仍通过 `rust-overlay` 的 `stable.latest` 为它覆盖 `rustPlatform`，并把同一套 `rust-bin` 工具链加入 `languages.rust` 供终端使用，当前版本 1.100.1，包含 `rust-src`、`clippy` 和 `rustfmt`。`rust-analyzer` 仍由 nixpkgs 单独提供。这样覆盖的好处是终端里的 `cargo`/`rustc` 与构建 `elyoffice` 时用的是同一套工具链，升级 nixpkgs 不会让两边版本漂移。
+
+## 系统版本与升级
+
+当前分支是 NixOS `nixos-26.11` / Home Manager `release-26.11`（`flake.lock` 里 nixpkgs 为 `c8885d2`）。从 26.05 升级时只改 `flake.nix` 的两个输入，其余 input 不动：`nixpkgs-unstable` 本来就是独立分支，`nix-cachyos-kernel` 用自己 pin 的 nixpkgs，`nur`、`rust-overlay`、`magpie` 通过 `inputs.nixpkgs.follows` 自动跟随新 nixpkgs。
+
+`system.stateVersion`（`hosts/laptop/default.nix`）与 `home.stateVersion`（`home/users/sweet.nix`）保持 `26.05` 不变。它们标记的是这套配置最初生成的版本，升级系统时不该跟着改，只有全新安装才设成当时的版本。
+
+26.11 带来的几处变化：
+
+- Nix 2.35：`profiles/base.nix` 打开 `nix.buildLogRetention = "30d"`，`systemd-tmpfiles-clean` 每天清理 `/nix/var/log/nix/drvs` 里超过 30 天的构建日志。`null` 表示永久保留。
+- OpenSSH 默认生成后量子混合主机密钥 `/etc/ssh/ssh_host_mldsa44_ed25519_key`。旧客户端或依赖 SSH 的自动化若握手失败，用 `services.openssh.settings.HostKeyAlgorithms` 显式限定经典算法，而不是关掉后量子密钥。
+- Hyprland 0.55.4 升到 0.57.2：0.57 起实时调度改由 rtkit 提供，`programs.hyprland` 会自动启用 `security.rtkit`，不再生成带 `cap_sys_nice` 的 wrapper。Lua 配置写法不变，但升级后要跑一次 `hyprctl configerrors` 确认没有新告警。
+- `boot.loader.systemd-boot` 的引导项文件改名为 `nixos-<content-hash>.conf` 并在下次安装引导时自动迁移。仓库自写的 UKI 仍固定在 `EFI/Linux/nixos.efi`，CachyOS Limine 的链式启动路径不受影响。
+
+升级流程固定为：改输入 → `nix flake lock` → 求值 → `nix build` → `nixos-rebuild test` → 验证 → `switch`。`test` 不动默认引导项，出问题可以直接重启回旧代。回滚用 `sudo nixos-rebuild switch --rollback`，或把 `flake.lock` 退回旧提交后重建。
+
+CachyOS 内核在升级中是最容易出问题的一环：如果 `nix-cachyos-kernel` 在新 nixpkgs 下构建失败，先注释 `hosts/laptop/default.nix` 里的 `boot.kernelPackages`，用 26.11 默认内核完成系统升级，再单独排查内核。NUR 的 `elyoffice` 同理，可以先临时删掉 `packages.nix` 的 `nur` 组。
 
 ## Hyprland
 

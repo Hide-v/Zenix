@@ -16,5 +16,9 @@ in
     "flakes"
   ];
 
+  # Nix 2.35 起支持按 systemd 时间跨度过期清理 /nix/var/log/nix/drvs，
+  # 避免构建日志无限堆积。
+  nix.buildLogRetention = "30d";
+
   environment.systemPackages = packages.system;
 }

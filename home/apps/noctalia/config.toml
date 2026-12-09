@@ -118,7 +118,7 @@ widget_order = [
     type = "login_box"
 
         [lockscreen_widgets.widget."lockscreen-login-box@DP-2".settings]
-        background_color = "surface_variant"
+        background_color = "surface_container"
         background_opacity = 0.88
         background_radius = 12.0
         center_password_text = false
@@ -145,7 +145,7 @@ widget_order = [
     type = "login_box"
 
         [lockscreen_widgets.widget."lockscreen-login-box@WL-1".settings]
-        background_color = "surface_variant"
+        background_color = "surface_container"
         background_opacity = 0.88
         background_radius = 12.0
         center_password_text = false
@@ -172,7 +172,7 @@ widget_order = [
     type = "login_box"
 
         [lockscreen_widgets.widget."lockscreen-login-box@eDP-1".settings]
-        background_color = "surface_variant"
+        background_color = "surface_container"
         background_opacity = 0.88
         background_radius = 12.0
         center_password_text = false
@@ -245,7 +245,7 @@ position_vertical = "center_right"
 [plugin_settings."h465855hgg/lyrics"]
 auto_source_routing = false
 custom_url = "https://api.lrc.cx/api/v1/lyrics/single?title=歌名&artist=歌手&album=专辑"
-lyrics_source = "liriqo"
+lyrics_source = "lrclib"
 lyrics_sources = [ "kugou", "netease", "qqmusic", "lrclib", "spotify", "splayer", "qishui", "apple_music", "musixmatch" ]
 player_allowlist = [ "spotify" ]
 poll_interval_ms = 1999
@@ -295,7 +295,7 @@ source = "builtin"
 wallpaper_scheme = "soft"
 
     [theme.templates]
-    builtin_ids = [ "btop", "gtk3", "gtk4", "qt", "starship" ]
+    builtin_ids = [ "btop", "gtk3", "gtk4", "luciole", "qt", "starship" ]
     community_ids = [ "vscode" ]
 
     [theme.templates.user.kitty]

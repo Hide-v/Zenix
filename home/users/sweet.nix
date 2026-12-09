@@ -4,6 +4,7 @@
   imports = [
     ../profiles/common.nix
     ../apps/modules/fish.nix
+    ../apps/modules/gtk.nix
     ../apps/modules/kitty.nix
     ../apps/modules/noctalia.nix
     ../apps/modules/cursor.nix

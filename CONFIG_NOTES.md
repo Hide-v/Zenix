@@ -23,7 +23,7 @@ zenix/
 │   └── home-manager.nix               # Home Manager 与 NixOS 的集成
 ├── modules/                          # 可复用的 NixOS 模块
 │   └── system/
-│       ├── apps/                     # 系统应用与守护进程的配置，按需建立文件（luciole、astronvim）
+│       ├── apps/                     # 系统应用与守护进程的配置，按需建立文件（luciole、astronvim 依赖）
 │       ├── network/
 │       │   └── proxy.nix              # 按主机选用的系统或 Nix daemon 代理
 │       ├── nix/
@@ -36,7 +36,7 @@ zenix/
     │   ├── hyprland/                 # 入口、快捷键、Noctalia、用户偏好四个 Lua 模块
     │   ├── kitty/                    # Kitty 配置、主题和脚本
     │   ├── noctalia/                 # Noctalia 配置和壁纸切换脚本
-    │   └── modules/                  # 用户应用的 Home Manager 模块（fish、kitty、hyprland…）
+    │   └── modules/                  # 用户应用的 Home Manager 模块（astronvim、fish、kitty、hyprland…）
     ├── profiles/
     │   └── common.nix                # 通用用户环境，选用用户包清单
     └── users/
@@ -138,6 +138,32 @@ zr switch
 `Super+L` 通过 `qylock-lock` 打开 Quickshell 锁屏，默认使用上游 `R1999_1`（Reverse: 1999 - I）主题。`hypridle` 负责空闲与挂起前的锁定，Noctalia 自带的锁屏、息屏和挂起前锁定已关闭。`profiles/desktop.nix` 安装主题并部署 `qylock` PAM 服务，解锁使用当前会话用户的系统密码。
 
 `laptop` 启用 SDDM 的 Wayland 登录界面，主题同样是 `R1999_1`。开机后由 SDDM 显示 qylock 登录界面，选择 Hyprland 会话并用账号密码登录；同时提供 `Hyprland` 和 `Hyprland (UWSM)` 两个入口，`programs.hyprland.withUWSM = true` 已启用，二者都应能正常进入桌面。若登录界面异常，可按 `Ctrl+Alt+F2` 进入 TTY，运行 `sudo systemctl stop sddm` 后从控制台执行 `start-hyprland`。
+
+## 启动与登录性能
+
+2026-12-09 这次开机的实测时间线（`systemd-analyze`、`journalctl -b`、`/tmp/sddm-*`）：
+
+| 阶段 | 时间 | 间隔 |
+| --- | --- | --- |
+| 内核 / PID 1 | 15:12:50 | — |
+| `display-manager`（SDDM） | 15:13:32 | +42s |
+| 第一个 greeter socket | 15:13:53 | +21s |
+| 第二个 greeter socket | 15:13:53 | 同一秒重启 |
+| 人工登录 | 15:14:19 | +26s |
+| `start-hyprland` | 15:14:37 | +18s |
+| Hyprland 进程 | 15:14:43 | +6s |
+| `hyprland.start` 钩子 | 15:15:03 | +20s |
+
+首次双密码提示的根因不是 UWSM：第一个 greeter 的 `sddm-helper-start-wayland` 在冷启动 Weston/Mesa 时超过 15 秒的 socket 等待上限，日志为 `Wayland socket watcher timed out`，SDDM 于是重启 greeter；第二个 greeter 命中已预热的页缓存，正常接受登录。登录后的 `Greeter stopped. SDDM::Auth::HelperExitStatus(255)` 是 SDDM 在会话启动后向 greeter 发送 SIGTERM 的正常退出。
+
+这次做了以下中等力度调整：
+
+- `modules/system/apps/astronvim.nix` 只保留系统级解析器依赖；安装服务移到 `home/apps/modules/astronvim.nix`，由 `sweet` 的 Home Manager 单元在登录后 30 秒运行。SDDM 的 `sddm` 用户不再执行 `git clone` 和 `nvim --headless +Lazy! sync`。旧残留只报告不删除：`/var/lib/sddm/.local/share/nvim` 286M、`/var/lib/sddm/.local/state/nvim` 2.2M、`/var/lib/sddm/.local/state/astronvim` 0。
+- `modules/system/session/qylock.nix` 覆盖 SDDM 包，把 `waylandsocketwatcher.cpp` 的 15 秒等待改成 30 秒，覆盖 HDD 上 Weston 冷启动的抖动。仍然保留 Wayland greeter 和 `R1999_1` 视频背景。
+- `home/apps/hyprland/userprefs.lua` 设置 `AQ_DRM_DEVICES=/dev/dri/card1`，让 Aquamarine 只使用 i915，不再探测 nouveau 的 `card0`，也不再尝试失败的 Wayland backend。
+- `hosts/laptop/default.nix` 启用 50% zram（zstd），把 systemd-boot 等待从 3 秒缩短到 1 秒，给 `/` 和 `/home` 增加 `noatime` 与 `compress=zstd:1`，并关闭 `mandb` 的运行时索引生成。压缩只影响新写入的数据，不做全盘重写。
+
+这些改动需要一次 `nixos-rebuild boot`（或 `switch`）后重启生效。回滚用 `sudo nixos-rebuild switch --rollback`，或回退对应提交；挂载参数回滚后也要重启。诊断数据保存在 `~/Documents/zenix-boot-baseline-2026-12-09.txt`，下一次开机用同一组命令对比 `systemd-analyze`、`Wayland socket watcher timed out`、`sddm-helper ... crashed` 和 Hyprland 日志里的 `card0`/`Wayland backend cannot start`。
 
 ## Git 凭据（GCM + pass + GPG）
 

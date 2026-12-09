@@ -23,7 +23,7 @@ zenix/
 │   └── home-manager.nix               # Home Manager 与 NixOS 的集成
 ├── modules/                          # 可复用的 NixOS 模块
 │   └── system/
-│       ├── apps/                     # 系统应用与守护进程的配置，按需建立文件
+│       ├── apps/                     # 系统应用与守护进程的配置，按需建立文件（bennu、astronvim）
 │       ├── network/
 │       │   └── proxy.nix              # 按主机选用的系统或 Nix daemon 代理
 │       ├── nix/
@@ -36,7 +36,7 @@ zenix/
     │   ├── hyprland/                 # 入口、快捷键、Noctalia、用户偏好四个 Lua 模块
     │   ├── kitty/                    # Kitty 配置、主题和脚本
     │   ├── noctalia/                 # Noctalia 配置和壁纸切换脚本
-    │   └── modules/                  # 用户应用的 Home Manager 模块
+    │   └── modules/                  # 用户应用的 Home Manager 模块（bennu、fish、kitty、hyprland…）
     ├── profiles/
     │   └── common.nix                # 通用用户环境，选用用户包清单
     └── users/
@@ -77,16 +77,53 @@ NUR 通过 `flake.nix` 的 `nur` input 引入，并以 overlay 形式加入 `pkg
 
 CachyOS 内核在升级中是最容易出问题的一环：如果 `nix-cachyos-kernel` 在新 nixpkgs 下构建失败，先注释 `hosts/laptop/default.nix` 里的 `boot.kernelPackages`，用 26.11 默认内核完成系统升级，再单独排查内核。NUR 的 `elyoffice` 同理，可以先临时删掉 `packages.nix` 的 `nur` 组。
 
+## Bennu（文件管理器）
+
+Bennu 通过上游 flake 安装，输入固定在上游 `stable` 分支（release candidate 用 `preview`）：
+
+```nix
+bennu.url = "github:nsjsv/Bennu/stable";
+```
+
+`flake.nix` 用 overlay 把它暴露成 `pkgs.bennu`，`packages.nix` 的用户组再引用这个名字。**不要**给它设置 `inputs.nixpkgs.follows`：上游 pin 的是自己的 nixpkgs-unstable 修订，紧跟本仓库的 `nixpkgs` 会让包与本仓库的 lib 版本组合改变，既偏离上游验证过的组合，也会让 `bennu.cachix.org` 的缓存失效。代价是 `flake.lock` 里多一个 nixpkgs 实例，和 `nix-cachyos-kernel` 的情况一样。
+
+`modules/system/apps/bennu.nix`（由 `profiles/desktop.nix` 引入）做三件事：把包提供的 user 单元注册进 `systemd.packages`、把 D-Bus 激活文件注册进 `services.dbus.packages`、让 Bennu 作为文件选择器 portal 候选并接管「打开文件夹」：
+
+```nix
+systemd.packages = [ pkgs.bennu ];
+services.dbus.packages = [ pkgs.bennu ];
+xdg.portal.extraPortals = [ pkgs.bennu ];
+xdg.mime.defaultApplications."inode/directory" = "bennu.desktop";
+```
+
+`systemd.packages` 只让单元「可见」，不会自动启用。索引搜索服务由 `home/apps/modules/bennu.nix` 声明式启用——用 `xdg.configFile` 在 `~/.config/systemd/user/default.target.wants/` 建符号链接指向包里的 `bennu-search.service`，等价于手动 `systemctl --user enable bennu-search.service`，但不复制单元内容，保留上游的沙箱设置。
+
+预览依赖装在 `packages.nix` 的用户组：`poppler-utils`（PDF）、`ffmpeg` 与 `ffmpegthumbnailer`（音视频与缩略图）、`_7zz`（zip/7z/rar）。Bennu 的预编译包不拉这些。
+
+`Super+E` 绑定的是 `bennu --toggle`：窗口在前台就关掉，否则拉起或前置，Bennu 有单实例机制，重复按不会开出一堆窗口。
+
+缓存由 `modules/system/nix/binary-cache.nix` 配置的 `https://bennu.cachix.org` 提供。上游 `stable` 分支只在构建成功并推上 Cachix 后才前进，所以升级通常只是下载：
+
+```bash
+nix flake update bennu
+zr switch
+```
+
+如果某次 `nix build` 仍然从源码编译 Bennu（Rust + wgpu + SQLite FTS5，本机大约二十分钟），说明该版本还没进 Cachix，属正常现象，不必回退。
+
+卸载时从 `packages.nix` 删掉 `bennu`、删除 overlay 与两个模块即可；用户数据保留在 `~/.config/bennu`、`~/.local/share/bennu` 和 `~/.cache/bennu`。
+
 ## Hyprland
 
 `laptop` 已引入 `profiles/desktop.nix`，由 `modules/system/session/hyprland.nix` 安装 Hyprland 并集成图形会话。`hosts/laptop/users.nix` 为本机的 `sweet` 加载 `home/apps/modules/hyprland.nix`，由 Home Manager 将 `home/apps/hyprland/` 的四个 Lua 文件链接到 `~/.config/hypr/`。主入口 `hyprland.lua` 只加载 `binds.lua`、`userprefs.lua` 和 `noctalia_rules.lua`。Kitty、Foot 和浏览器启动所用的 `xdg-settings`、`gtk-launch` 由 `packages.nix` 的用户组安装。
 
-应用新配置后，用 `sweet` 在虚拟机的本地 TTY 登录，从控制台运行 `start-hyprland`。当前没有登录管理器、面板或应用启动器，启动后没有任务栏是正常的：
+应用新配置后，用 `sweet` 在虚拟机的本地 TTY 登录，从控制台运行 `start-hyprland`，由 Noctalia 提供面板和启动器。常用绑定（完整列表见 `home/apps/hyprland/binds.lua`）：
 
-- `Super+方向键` 切换窗口焦点。
-- `Super+Return` 打开 Kitty。
+- `Super+Return` 打开 Kitty，`Super+E` 切换 Bennu 文件管理器。
 - `Super+B` 启动已设置的默认浏览器，不指定网址。
-- `Super+Q` 打开 Foot，`Super+C` 关闭当前窗口，`Super+Shift+M` 退出 Hyprland。
+- `Super+S` 打开控制中心，`Super+V` 打开剪贴板面板，`Ctrl+Return` 打开启动器。
+- `Super+方向键` 切换窗口焦点，`Super+Shift+方向键` 移动窗口。
+- `Super+Q` 关闭当前窗口，`Super+L` 锁定，`Ctrl+Delete` 退出 Hyprland。
 
 如果虚拟机上已有同名的手写 Lua 文件，先备份并按需合并到仓库，再由 Home Manager 管理这些路径。若虚拟机无法启动 Hyprland，先查看启动报错并检查虚拟显卡及其 3D 加速支持。
 

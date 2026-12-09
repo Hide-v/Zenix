@@ -11,6 +11,11 @@ hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
 local _F_browser = { description = "Launch browser" }
 hl.bind(mod .. " + B", hl.dsp.exec_cmd(browser), _F_browser)
 
+-- File manager
+-- --toggle：窗口在前台就关掉，否则拉起/前置，正好适合按键。
+local _F_files = { description = "Toggle file manager" }
+hl.bind(mod .. " + E", hl.dsp.exec_cmd("bennu --toggle"), _F_files)
+
 -- Noctalia IPC panels and window switcher
 hl.bind("CTRL + Return", hl.dsp.exec_cmd(ipc .. "panel-toggle launcher"))
 hl.bind(mod .. " + S", hl.dsp.exec_cmd(ipc .. "panel-toggle control-center"))

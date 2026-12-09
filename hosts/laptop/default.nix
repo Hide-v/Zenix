@@ -60,7 +60,27 @@
       efiSysMountPoint = "/boot";
       canTouchEfiVariables = false;
     };
-    timeout = 3;
+    timeout = 1;
+  };
+
+  # Both filesystems live on the same HDD. Compression only applies to newly
+  # written data, and noatime removes a write for every file read.
+  fileSystems."/".options = [ "noatime" "compress=zstd:1" ];
+  fileSystems."/home".options = [ "noatime" "compress=zstd:1" ];
+
+  # No physical swap is configured. Use compressed RAM instead so occasional
+  # memory pressure does not force the HDD to thrash.
+  zramSwap = {
+    enable = true;
+    memoryPercent = 50;
+    algorithm = "zstd";
+  };
+
+  # Rebuilding the man index costs a lot of HDD I/O during boot and is rarely
+  # used on this machine. Keep man pages available without the cache.
+  documentation.man.cache = {
+    enable = false;
+    generateAtRuntime = false;
   };
 
   networking = {

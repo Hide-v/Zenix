@@ -51,13 +51,6 @@
     fzf
     ripgrep
 
-    # === 文件管理器与预览 (File Manager & Previews) ===
-    bennu # GUI 文件管理器，Super+E 唤出；overlay 来自 flake 的 bennu input。
-    ffmpeg # Bennu 的音视频预览。
-    ffmpegthumbnailer # Bennu 的视频缩略图。
-    poppler-utils # Bennu 的 PDF 预览。
-    _7zz # Bennu 的 zip/7z/rar 预览与解压。
-
     # === 开发与构建工具 (Development & Build Tools) ===
     github-copilot-cli
 

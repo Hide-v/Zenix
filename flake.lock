@@ -1,24 +1,5 @@
 {
   "nodes": {
-    "bennu": {
-      "inputs": {
-        "nixpkgs": "nixpkgs"
-      },
-      "locked": {
-        "lastModified": 1796477919,
-        "narHash": "sha256-DCkOzSXQTYqqjx4J0xSB/AZwTqrfVmAuCLBAB7S6wm0=",
-        "owner": "nsjsv",
-        "repo": "Bennu",
-        "rev": "06515c360ef39ed564f66212f59854ec851a095d",
-        "type": "github"
-      },
-      "original": {
-        "owner": "nsjsv",
-        "ref": "stable",
-        "repo": "Bennu",
-        "type": "github"
-      }
-    },
     "flake-compat": {
       "flake": false,
       "locked": {
@@ -95,6 +76,26 @@
         "type": "github"
       }
     },
+    "luciole": {
+      "inputs": {
+        "nixpkgs": "nixpkgs"
+      },
+      "locked": {
+        "lastModified": 1796763304,
+        "narHash": "sha256-z1tm5VGjyannVtNf/gEKgBQoAMqrMm4m5qlHd2heBoo=",
+        "ref": "cachix",
+        "rev": "ff27a2d0248b1b474791384b8a2d045b66bad8ac",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/noctalia-dev/luciole"
+      },
+      "original": {
+        "ref": "cachix",
+        "shallow": true,
+        "type": "git",
+        "url": "https://github.com/noctalia-dev/luciole"
+      }
+    },
     "magpie": {
       "inputs": {
         "nixpkgs": [
@@ -142,17 +143,14 @@
     "nixpkgs": {
       "locked": {
         "lastModified": 1796087880,
-        "narHash": "sha256-P2MPChVGraSc3Lt8RCUpTwu07reSinLxqmVV/rzq2io=",
-        "owner": "NixOS",
-        "repo": "nixpkgs",
+        "narHash": "sha256-F5k2iGWFHyuGmoT591I+1h26ZbdInh3jETd62cCn8W4=",
         "rev": "c555305170f8bdcc9d420912c04cdf3d6d61d08c",
-        "type": "github"
+        "type": "tarball",
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1133805.c555305170f8/nixexprs.tar.zst"
       },
       "original": {
-        "owner": "NixOS",
-        "ref": "nixos-unstable",
-        "repo": "nixpkgs",
-        "type": "github"
+        "type": "tarball",
+        "url": "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
       }
     },
     "nixpkgs-darwin-x64": {
@@ -294,8 +292,8 @@
     },
     "root": {
       "inputs": {
-        "bennu": "bennu",
         "home-manager": "home-manager",
+        "luciole": "luciole",
         "magpie": "magpie",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nixpkgs": "nixpkgs_3",

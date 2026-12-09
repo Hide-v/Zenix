@@ -3,7 +3,6 @@
 {
   imports = [
     ../profiles/common.nix
-    ../apps/modules/bennu.nix
     ../apps/modules/fish.nix
     ../apps/modules/kitty.nix
     ../apps/modules/noctalia.nix

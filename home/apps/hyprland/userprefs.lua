@@ -93,6 +93,10 @@ hl.animation({
 hl.curve("myepiccurve", { type = "bezier", points = { { 0.5, 0.9 }, { 0.1, 1.1 } } })
 
 -- Session environment
+-- The laptop has both i915 (card1) and nouveau (card0). Pin Aquamarine to the
+-- Intel GPU so it never probes nouveau or falls back to the Wayland backend.
+hl.env("AQ_DRM_DEVICES", "/dev/dri/card1")
+
 hl.env("HYPRCURSOR_THEME", "Bibata-Modern-Ice")
 hl.env("HYPRCURSOR_SIZE", "24")
 hl.env("XCURSOR_THEME", "Bibata-Modern-Ice")

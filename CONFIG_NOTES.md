@@ -327,4 +327,19 @@ sudo nixos-rebuild dry-build --flake .#laptop
 sudo nixos-rebuild switch --flake .#laptop
 ```
 
-`packages.nix` 安装 Noctalia，Hyprland 在会话开始时启动 Noctalia。Home Manager 将 [Noctalia 配置和壁纸脚本](home/apps/noctalia/) 部署到 `~/.config/noctalia/`。图形界面保存的设置位于 `~/.local/state/noctalia/settings.toml`，优先级高于仓库配置。如果旧设置覆盖了迁入的配置，可先备份该文件，再运行 `noctalia msg config-reload`。壁纸脚本使用 `~/Pictures/Wallpapers/Light` 和 `~/Pictures/Wallpapers/Dark` 中的本地图片。插件由 Noctalia 从配置所列的上游来源安装。
+Noctalia 走官方 flake，而不是 nixpkgs 里的版本：
+
+```nix
+noctalia.url = "git+https://github.com/noctalia-dev/noctalia?ref=cachix&shallow=1";
+```
+
+`flake.nix` 用 overlay 把它覆盖成 `pkgs.noctalia`，`packages.nix` 的用户组照旧引用这个名字，所以安装清单只有一处。用 `cachix` 分支的原因和 Luciole 一样：该分支始终指向 CI 已经推到 `noctalia.cachix.org` 的最新提交，`main` 可能带一个还没缓存的 commit，会退化成源码编译。也不要给这个 input 加 `inputs.nixpkgs.follows`，改了就命中不了缓存。
+
+保持最新就是更新这个输入再重建，当前锁的是 5.7.0：
+
+```bash
+nix flake update noctalia
+zr switch
+```
+
+Hyprland 在会话开始时启动 Noctalia。Home Manager 将 [Noctalia 配置和壁纸脚本](home/apps/noctalia/) 部署到 `~/.config/noctalia/`。图形界面保存的设置位于 `~/.local/state/noctalia/settings.toml`，优先级高于仓库配置。如果旧设置覆盖了迁入的配置，可先备份该文件，再运行 `noctalia msg config-reload`。壁纸脚本使用 `~/Pictures/Wallpapers/Light` 和 `~/Pictures/Wallpapers/Dark` 中的本地图片。插件由 Noctalia 从配置所列的上游来源安装。

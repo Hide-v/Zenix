@@ -6,6 +6,7 @@
     nixpkgs-unstable.url = "github:NixOS/nixpkgs/nixos-unstable";
     nix-cachyos-kernel.url = "git+https://github.com/xddxdd/nix-cachyos-kernel?ref=release&shallow=1";
     luciole.url = "git+https://github.com/noctalia-dev/luciole?ref=cachix&shallow=1";
+    noctalia.url = "git+https://github.com/noctalia-dev/noctalia?ref=cachix&shallow=1";
     pi.url = "git+https://github.com/earendil-works/pi.git?ref=stable&shallow=1";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
@@ -31,6 +32,7 @@
       nixpkgs-unstable,
       nix-cachyos-kernel,
       luciole,
+      noctalia,
       home-manager,
       magpie,
       pi,
@@ -53,6 +55,11 @@
                 nur.overlays.default
                 rust-overlay.overlays.default
                 nix-cachyos-kernel.overlays.pinned
+                # Noctalia 用官方 flake 的产物覆盖 nixpkgs 里的版本，
+                # `cachix` 分支保证跟踪的是 CI 已缓存的提交。
+                (_final: prev: {
+                  noctalia = noctalia.packages.${prev.stdenv.hostPlatform.system}.default;
+                })
                 (_final: prev: { pi = pi.packages.${prev.stdenv.hostPlatform.system}.pi; })
                 (final: prev: {
                   unstable = import nixpkgs-unstable {

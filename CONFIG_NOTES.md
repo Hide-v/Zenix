@@ -197,7 +197,8 @@ zr switch
 修复：
 
 - 新增 `modules/system/session/display-env.nix`，经 `profiles/desktop.nix` 引入，设置 `UWSM_WAIT_VARNAMES_TIMEOUT = "120"`。UWSM 读取这个变量后会给 `wayland-wm@.service` 和 `wayland-session-waitenv.service` 写 `50_timeout.conf`，把两个 30 秒超时一起放宽到 120 秒。
-- 同一模块里写 `XCURSOR_THEME = "Bibata-Modern-Ice"`、`XCURSOR_SIZE = "24"`。这两个值进入 `/etc/pam/environment`：此前这里只有 `XCURSOR_PATH`，没有主题名，而 SDDM greeter 以 `sddm` PAM 用户运行、拿不到 `sweet` 的 Home Manager 环境变量或 Hyprland 的 `hl.env`，Qt Wayland greeter 找不到默认主题以外的 cursor，注销回到登录界面就没有鼠标指针，无法点选会话。系统 `bibata-cursors` 已在 `/run/current-system/sw/share/icons` 中。
+- 同一模块里写 `XCURSOR_THEME = "Bibata-Modern-Ice"`、`XCURSOR_SIZE = "24"`，让 greeter 以 `sddm` 用户也能拿到光标主题（`/etc/pam/environment` 只提供 `XCURSOR_PATH`，`sweet` 的 Home Manager 和 Hyprland `hl.env` 变量进不到 greeter）。
+- 实测即使 greeter 通过 `wl_pointer.set_cursor` 设置了 Bibata 光标，Weston 的 kiosk-shell 在 DRM 后端上也不显示指针（qylock issue #95 的已知问题）。因此 `qylock.nix` 把 `services.displayManager.sddm.wayland.compositor` 从默认的 `weston` 改为 `kwin`（NixOS SDDM 模块自动加入 `kdePackages.kwin` 和 `layer-shell-qt`，并设置 `GreeterEnvironment=QT_WAYLAND_SHELL_INTEGRATION=layer-shell`）。同时把 `waylandsocketwatcher.cpp` 的等待从 30 秒改为 60 秒，给 HDD 冷启动的 KWin 留余量。
 - `modules/system/session/qylock.nix` 用 `services.displayManager.sessionPackages = [ pkgs.umbriel ];` 把 `umbriel.desktop` 注册进 SDDM 的 `SessionDir`，否则 SDDM 的会话列表只有 `Hyprland` 和 `Hyprland (UWSM)`。
 
 另外注意当前运行的内核/initrd 仍是 2026-12-09 的旧代（`/proc/cmdline` 指向 system-42），仓库里的挂载参数、zram、SDDM 超时补丁和 astronvim 迁移是后来才 `switch` 进 userland 的，需重启一次让它们全部生效。

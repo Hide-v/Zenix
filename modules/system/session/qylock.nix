@@ -27,4 +27,8 @@
       qtsvg
     ];
   };
+
+  # 把 Umbriel 的 wayland-sessions/umbriel.desktop 注册进 SDDM 的会话列表。
+  # 这里只注册会话入口，不启用 programs.umbriel（不配 portal、不写配置）。
+  services.displayManager.sessionPackages = [ pkgs.umbriel ];
 }

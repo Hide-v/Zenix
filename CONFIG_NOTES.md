@@ -127,7 +127,7 @@ umbriel.url = "git+https://github.com/noctalia-dev/umbriel?ref=cachix&shallow=1"
 
 与 `luciole`、`noctalia` 一样不加 `inputs.nixpkgs.follows`，以命中 `noctalia.cachix.org` 的预构建产物；`modules/system/nix/binary-cache.nix` 已包含该缓存与公钥。
 
-当前**只装包**：没有导入 `umbriel.nixosModules.default`，也没有启用 `programs.umbriel`，因此既不会注册显示管理器会话，也不会配置 `xdg-desktop-portal-umbriel`，不会生成 `~/.config/umbriel/` 或 `share/umbriel/effects` 链接。需要时可用 `start-umbriel` 或直接运行 `umbriel` 自行试验。后续若改用模块或 Home Manager 模块，注意：`programs.umbriel.enable` 会同时安装包、注册会话和 portal，要迁到模块时先把 `packages.nix` 中的 `umbriel` 去掉，避免重复安装来源。
+仍然是**只装包**：没有导入 `umbriel.nixosModules.default`，也没有启用 `programs.umbriel`，因此不配置 `xdg-desktop-portal-umbriel`，不生成 `~/.config/umbriel/` 或 `share/umbriel/effects` 链接。SDDM 会话列表里会显示 Umbriel：`modules/system/session/qylock.nix` 用 `services.displayManager.sessionPackages = [ pkgs.umbriel ];` 仅注册包内的 `share/wayland-sessions/umbriel.desktop`。后续若改用模块，注意 `programs.umbriel.enable` 会同时安装包、注册会话和 portal，先把 `packages.nix` 中的 `umbriel` 和这条 `sessionPackages` 去掉，避免重复。
 
 Noctalia 的主题集成是 `~/.config/noctalia/templates/umbriel`，输出 `~/.config/umbriel/noctalia.toml`；启用前需要已有 `~/.config/umbriel/config.toml` 并包含 `[include.optional]`。
 
@@ -185,6 +185,23 @@ zr switch
 - `hosts/laptop/default.nix` 启用 50% zram（zstd），把 systemd-boot 等待从 3 秒缩短到 1 秒，给 `/` 和 `/home` 增加 `noatime` 与 `compress=zstd:1`，并关闭 `mandb` 的运行时索引生成。压缩只影响新写入的数据，不做全盘重写。
 
 这些改动需要一次 `nixos-rebuild boot`（或 `switch`）后重启生效。回滚用 `sudo nixos-rebuild switch --rollback`，或回退对应提交；挂载参数回滚后也要重启。诊断数据保存在 `~/Documents/zenix-boot-baseline-2026-12-09.txt`，下一次开机用同一组命令对比 `systemd-analyze`、`Wayland socket watcher timed out`、`sddm-helper ... crashed` 和 Hyprland 日志里的 `card0`/`Wayland backend cannot start`。
+
+### 第二次密码提示与注销后无鼠标指针（2026-12-17 排查）
+
+上一节的补丁修的是 greeter 本身 15 秒超时；这次在 `journalctl -b` 里看到另一条路径会让 SDDM 重新出现并要求再次输入密码：
+
+1. 第一次登录后 `uwsm` 启动 `wayland-wm@hyprland.desktop.service`，同时启动 `wayland-session-waitenv.service` 等 `WAYLAND_DISPLAY`、`HYPRLAND_INSTANCE_SIGNATURE` 写入 systemd 激活环境。
+2. UWSM 这两个单元的 `TimeoutStartSec=30`；冷启动时 Hyprland 在这台 HDD 机器上发布变量超过 30 秒，systemd 以 `start operation timed out` 杀掉会话。
+3. SDDM 的 `sddm-helper` 随之退出，greeter 重启，用户看到第二次登录界面。Dec 9 的 boot -6/-5/-3、Dec 15 的 boot -1 都有这个记录（其中 Dec 9 时 `astronvim-install` 仍在 sddm 用户下反复跑 `Lazy! sync`，加重了磁盘竞争；该问题已由 `c48219f` 移到 Home Manager）。
+
+修复：
+
+- 新增 `modules/system/session/display-env.nix`，经 `profiles/desktop.nix` 引入，设置 `UWSM_WAIT_VARNAMES_TIMEOUT = "120"`。UWSM 读取这个变量后会给 `wayland-wm@.service` 和 `wayland-session-waitenv.service` 写 `50_timeout.conf`，把两个 30 秒超时一起放宽到 120 秒。
+- 同一模块里写 `XCURSOR_THEME = "Bibata-Modern-Ice"`、`XCURSOR_SIZE = "24"`。这两个值进入 `/etc/pam/environment`：此前这里只有 `XCURSOR_PATH`，没有主题名，而 SDDM greeter 以 `sddm` PAM 用户运行、拿不到 `sweet` 的 Home Manager 环境变量或 Hyprland 的 `hl.env`，Qt Wayland greeter 找不到默认主题以外的 cursor，注销回到登录界面就没有鼠标指针，无法点选会话。系统 `bibata-cursors` 已在 `/run/current-system/sw/share/icons` 中。
+- `modules/system/session/qylock.nix` 用 `services.displayManager.sessionPackages = [ pkgs.umbriel ];` 把 `umbriel.desktop` 注册进 SDDM 的 `SessionDir`，否则 SDDM 的会话列表只有 `Hyprland` 和 `Hyprland (UWSM)`。
+
+另外注意当前运行的内核/initrd 仍是 2026-12-09 的旧代（`/proc/cmdline` 指向 system-42），仓库里的挂载参数、zram、SDDM 超时补丁和 astronvim 迁移是后来才 `switch` 进 userland 的，需重启一次让它们全部生效。
+
 
 ## Git 凭据（GCM + pass + GPG）
 

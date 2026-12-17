@@ -117,6 +117,27 @@ zr switch
 
 配置在 `~/.config/luciole/config.toml`（声明式基础）与 `settings.toml`（应用内改动，优先级更高）。文件选择器出问题时看 `journalctl --user -b -u xdg-desktop-portal.service`。
 
+## Umbriel（Wayland 合成器，仅安装）
+
+Umbriel 是 Noctalia 项目的独立 Wayland 合成器（可执行文件 `umbriel` 与启动器 `start-umbriel`）。目前以官方 flake 的 `cachix` 分支引入，并通过 overlay 暴露为 `pkgs.umbriel`，由 `packages.nix` 的 `user` 组安装：
+
+```nix
+umbriel.url = "git+https://github.com/noctalia-dev/umbriel?ref=cachix&shallow=1";
+```
+
+与 `luciole`、`noctalia` 一样不加 `inputs.nixpkgs.follows`，以命中 `noctalia.cachix.org` 的预构建产物；`modules/system/nix/binary-cache.nix` 已包含该缓存与公钥。
+
+当前**只装包**：没有导入 `umbriel.nixosModules.default`，也没有启用 `programs.umbriel`，因此既不会注册显示管理器会话，也不会配置 `xdg-desktop-portal-umbriel`，不会生成 `~/.config/umbriel/` 或 `share/umbriel/effects` 链接。需要时可用 `start-umbriel` 或直接运行 `umbriel` 自行试验。后续若改用模块或 Home Manager 模块，注意：`programs.umbriel.enable` 会同时安装包、注册会话和 portal，要迁到模块时先把 `packages.nix` 中的 `umbriel` 去掉，避免重复安装来源。
+
+Noctalia 的主题集成是 `~/.config/noctalia/templates/umbriel`，输出 `~/.config/umbriel/noctalia.toml`；启用前需要已有 `~/.config/umbriel/config.toml` 并包含 `[include.optional]`。
+
+升级：
+
+```bash
+nix flake update umbriel
+zr switch
+```
+
 ## Hyprland
 
 `laptop` 已引入 `profiles/desktop.nix`，由 `modules/system/session/hyprland.nix` 安装 Hyprland 并集成图形会话。`hosts/laptop/users.nix` 为本机的 `sweet` 加载 `home/apps/modules/hyprland.nix`，由 Home Manager 将 `home/apps/hyprland/` 的四个 Lua 文件链接到 `~/.config/hypr/`。主入口 `hyprland.lua` 只加载 `binds.lua`、`userprefs.lua` 和 `noctalia_rules.lua`。Kitty、Foot 和浏览器启动所用的 `xdg-settings`、`gtk-launch` 由 `packages.nix` 的用户组安装。

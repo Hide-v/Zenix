@@ -70,6 +70,7 @@
     magpie
     noctalia
     pi
+    umbriel
 
     # === 多媒体与字体 (Multimedia & Fonts) ===
     maple-mono.NF-CN

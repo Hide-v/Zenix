@@ -7,6 +7,7 @@
     nix-cachyos-kernel.url = "git+https://github.com/xddxdd/nix-cachyos-kernel?ref=release&shallow=1";
     luciole.url = "git+https://github.com/noctalia-dev/luciole?ref=cachix&shallow=1";
     noctalia.url = "git+https://github.com/noctalia-dev/noctalia?ref=cachix&shallow=1";
+    umbriel.url = "git+https://github.com/noctalia-dev/umbriel?ref=cachix&shallow=1";
     pi.url = "git+https://github.com/earendil-works/pi.git?ref=stable&shallow=1";
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
@@ -33,6 +34,7 @@
       nix-cachyos-kernel,
       luciole,
       noctalia,
+      umbriel,
       home-manager,
       magpie,
       pi,
@@ -59,6 +61,7 @@
                 # `cachix` 分支保证跟踪的是 CI 已缓存的提交。
                 (_final: prev: {
                   noctalia = noctalia.packages.${prev.stdenv.hostPlatform.system}.default;
+                  umbriel = umbriel.packages.${prev.stdenv.hostPlatform.system}.default;
                 })
                 (_final: prev: { pi = pi.packages.${prev.stdenv.hostPlatform.system}.pi; })
                 (final: prev: {

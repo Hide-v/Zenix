@@ -4,7 +4,6 @@
   # 全机安装的 CLI 工具，接到 environment.systemPackages。
   system = with pkgs; [
     # === 编辑器与 IDE (Editors) ===
-    neovim
     vim
 
     # === 光标主题 (Cursor Themes) ===
@@ -101,6 +100,7 @@
         wrapProgram "$out/bin/wechat" --set QT_QPA_PLATFORM xcb
       '';
     }))
+    neovim
   ];
 
   # 各语言的开发工具链，按语言分组。

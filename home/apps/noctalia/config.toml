@@ -362,6 +362,7 @@ show_progress = true
 
 [widget.taskbar]
 group_by_workspace = true
+hide_empty_workspaces = true
 icon_scale = 1.2500000000000002
 
 [widget.workspaces]

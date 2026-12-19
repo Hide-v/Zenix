@@ -83,13 +83,9 @@
   nur =
     let
       rustToolchain = pkgs.rust-bin.stable.latest.default;
-      rustPlatform = pkgs.makeRustPlatform {
-        rustc = rustToolchain;
-        cargo = rustToolchain;
-      };
     in
     with pkgs; [
-      (nur.repos.mio.elyoffice.override { inherit rustPlatform; })
+      nur.repos.mio.elyoffice
     ];
 
   # 仅 unstable 分支提供的包。
